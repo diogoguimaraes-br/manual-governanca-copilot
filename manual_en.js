@@ -880,7 +880,7 @@ window.MANUAL_EN = {
 "Como funciona":"How it works",
 "1 · Registro":"1 · Registry",
 "2 · Verificação":"2 · Check",
-"Uma vez por semana, o GitHub Actions baixa cada página, lê a data de atualização e calcula um hash do texto.":"Once a week, GitHub Actions downloads each page, reads its update date and computes a hash of the text.",
+"Todo dia às 9h (horário de Brasília), o GitHub Actions baixa cada página, lê a data de atualização e calcula um hash do texto.":"Every day at 9 a.m. (Brasília time), GitHub Actions downloads each page, reads its update date and computes a hash of the text.",
 "3 · Sinal":"3 · Flag",
 "Se o hash difere da última versão revisada, a página aparece como \"Mudou: revisar\", com o diff guardado.":"If the hash differs from the last reviewed version, the page shows as \"Changed: review\", with the diff saved.",
 "4 · Histórico":"4 · History",
