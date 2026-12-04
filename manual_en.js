@@ -1071,5 +1071,6 @@ window.MANUAL_EN = {
 "Corpo da exportação do portal do Dataverse Search: ainda não confirmado.":"Dataverse Search portal export body: not yet confirmed.",
 "Versão da Web API do Dataverse (v9.1 × v9.2) ainda não confirmada.":"Dataverse Web API version (v9.1 × v9.2) not yet confirmed.",
 "Nenhuma leitura ainda.":"No reads yet.",
+"Projeto independente, sem relação comercial com a Microsoft. O objetivo é organizar a documentação pública do Copilot Studio e do Microsoft 365 Copilot de forma mais estruturada. Não substitui a documentação oficial: em caso de divergência, vale a página da Microsoft indicada em cada seção. Microsoft, Copilot e Power Platform são marcas da Microsoft Corporation. Visitas contadas com GoatCounter, sem cookies e sem dados pessoais.":"Independent project with no commercial relationship with Microsoft. It aims to organize the public documentation for Copilot Studio and Microsoft 365 Copilot in a more structured way. It does not replace the official documentation: if anything differs, the Microsoft page linked in each section prevails. Microsoft, Copilot and Power Platform are trademarks of Microsoft Corporation. Visits counted with GoatCounter, no cookies and no personal data.",
 "Manual de Governança do Copilot · Chamadas e Schemas":"Copilot Governance Manual · Calls and Schemas",
 };
