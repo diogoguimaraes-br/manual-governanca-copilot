@@ -95,5 +95,16 @@
 <script src="monitor/status.js"></script>
 <script src="manual_en.js"></script>
 <script src="manual.js"></script>
+<script data-goatcounter="https://diogoguimaraes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<script>
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest("button"); if (!b || !window.goatcounter || !goatcounter.count) return;
+  var pag = location.pathname.split("/").pop() || "index.html", ev = null;
+  if (b.hasAttribute("data-lang")) ev = "idioma-" + b.getAttribute("data-lang");
+  else if (b.closest(".code .bar")) { var s = b.closest("details, section"), t = s && s.querySelector("summary, h2, h3"); ev = "copiar: " + (t ? t.textContent.trim().slice(0, 60) : "?"); }
+  else if (b.closest(".tabs")) ev = "aba-" + b.textContent.trim();
+  if (ev) goatcounter.count({ path: pag + " · " + ev, title: ev, event: true });
+});
+</script>
 </body>
 </html>
