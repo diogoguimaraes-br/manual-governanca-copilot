@@ -117,7 +117,7 @@ Content-Type: application/json
 <li><b>{n} registros</b>.</li>
 <li><b>Colunas:</b> <code>id, name, type, tenantId, kind, location, resourceGroup, subscriptionId, managedBy, sku, plan, properties, tags, identity, zones, extendedLocation, joinKey, joinKey1, environmentName, environmentRegion, environmentType, isManagedEnvironment</code>. A coluna <code>joinKey1</code> é duplicata criada pelo join, com o mesmo valor de <code>joinKey</code>.</li>
 <li><b>Tipo:</b> todos <code>microsoft.copilotstudio/agents</code>.</li>
-<li><b>Localização:</b> todos <code>southamerica</code>.</li>
+<li><b>Localização:</b> todos <code>{region}</code>.</li>
 <li><b>Ambiente:</b> todos no mesmo ambiente, <code>environmentName</code> "{environment name}", tipo <code>Default</code>, <code>isManagedEnvironment</code> FALSE. O join funcionou para todos os registros.</li>
 <li><b>Campos dentro de <code>properties</code></b> (observados na saída real, em camelCase): <code>displayName, createdAt, createdBy, createdIn, environmentId, ownerId, authentication, orchestration, model, channels, triggers, flows, isQuarantined, isManaged, isMemoryEnabled, isGithubCopilotAgent, isCLIAgent, entraAgentId, entraAgentBlueprintId, instructionsCharactersCount, isWebSearchEnabledForKnowledge, powerPlatformConnectors, capabilitiesCounts, componentsCounts, sharedWithViewers, sharedWithEditors, schemaName, titleId</code>.</li>
 </ul>
