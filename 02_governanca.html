@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Governança do Copilot</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero">
+<span class="eyebrow">Guia 2 de 3</span>
+<h1>Governança do Copilot</h1>
+<p>Responsabilidade, risco, custo e ciclo de vida dos agentes. As consultas e chamadas aparecem em demonstrações junto de cada tema.</p>
+</header>
+<main>
+
+<section id="perguntas">
+<h2><span class="n">1</span>Quatro perguntas</h2>
+<div class="grid">
+<div class="card"><b>O que existe?</b><span class="d">Inventário de agentes em todos os ambientes.</span></div>
+<div class="card"><b>Quem responde?</b><span class="d">Dono, criador, compartilhamento e agentes órfãos.</span></div>
+<div class="card"><b>O que está em risco?</b><span class="d">Autenticação, web search, MCP, conectores e quarentena.</span></div>
+<div class="card"><b>Quanto custa?</b><span class="d">Créditos por agente, alocação por ambiente e capacidade de busca.</span></div>
+</div>
+</section>
+
+<section id="fontes">
+<h2><span class="n">2</span>Fonte-mestra e fontes complementares</h2>
+<p class="lead">O <b>inventário de agentes</b> é a base. A chave é agente + ambiente. As demais fontes enriquecem esse catálogo.</p>
+<div class="tw"><table>
+<tr><th>Fonte</th><th>Contribui com</th></tr>
+<tr><td>Inventário Power Platform</td><td>Catálogo, ambiente, estado, identidade Entra, compartilhamento, quarentena</td></tr>
+<tr><td>CoE Starter Kit</td><td>Publicação, autonomia, gatilhos, ferramentas, MCP, IA generativa, volumes faturáveis</td></tr>
+<tr><td>CoE Power Platform</td><td>Responsável, órfão, justificativa, impacto de negócio</td></tr>
+<tr><td>Dataverse Search</td><td>Armazenamento de busca por agente e fonte</td></tr>
+<tr><td>Créditos e limites</td><td>Capacidade, alocação, limite por agente</td></tr>
+</table></div>
+
+<h3>Demonstração: inventário de agentes</h3>
+<details class="demo" id="demo-inventario" open>
+<summary><span class="m post">POST</span>Inventário via Power Platform API <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#inventario">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · api.powerplatform.com">POST https://api.powerplatform.com/resourcequery/resources/query?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "Options": { "Top": 1000, "Skip": 0, "SkipToken": "" },
+  "TableName": "PowerPlatformResources",
+  "Clauses": [
+    { "$type": "extend", "FieldName": "joinKey", "Expression": "tolower(tostring(properties.environmentId))" },
+    { "$type": "join", "JoinKind": "leftouter",
+      "RightTable": { "TableName": "PowerPlatformResources", "Clauses": [
+          { "$type": "where", "FieldName": "type", "Operator": "==", "Values": ["'microsoft.powerplatform/environments'"] },
+          { "$type": "project", "FieldList": [
+              "joinKey = tolower(name)",
+              "environmentName = properties.displayName",
+              "environmentRegion = location",
+              "environmentType = properties.environmentType",
+              "isManagedEnvironment = properties.isManaged" ] } ] },
+      "LeftColumnName": "joinKey", "RightColumnName": "joinKey" },
+    { "$type": "where", "FieldName": "type", "Operator": "in~", "Values": ["'microsoft.copilotstudio/agents'"] },
+    { "$type": "orderby", "FieldNamesAscDesc": { "tostring(properties.createdAt)": "desc", "id": "asc" } }
+  ]
+}</pre>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<pre data-label="envelope · dados de exemplo">{
+  "totalRecords": 1532,
+  "count": 1000,
+  "skipToken": "eyJ...",
+  "data": [
+    { "id": "...", "name": "{botId}", "type": "microsoft.copilotstudio/agents",
+      "properties": { "displayName": "Agente Exemplo", "environmentId": "{envId}", "createdAt": "..." },
+      "environmentName": "Ambiente Produção", "environmentType": "Production", "isManagedEnvironment": true }
+  ]
+}</pre>
+<p>Paginação: se vier <code>skipToken</code>, envie <code>{"Top":1000,"SkipToken":"&lt;token&gt;"}</code> sem <code>Skip</code>. HTTP 429: aguardar <code>Retry-After</code>.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-rg-validada">
+<summary><span class="m get">KQL</span>A mesma consulta no Resource Graph Explorer <span class="tag">Demo</span><span class="src okc">validada</span><a class="go" href="04_chamadas_e_schemas.html#rg-validada">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Consulta">
+<pre data-label="KQL · PowerPlatformResources">PowerPlatformResources
+| extend joinKey = tolower(tostring(properties.environmentId))
+| join kind=leftouter (
+    PowerPlatformResources
+    | where type == "microsoft.powerplatform/environments"
+    | project
+        joinKey = tolower(name),
+        environmentName = properties.displayName,
+        environmentRegion = location,
+        environmentType = properties.environmentType,
+        isManagedEnvironment = properties.isManaged
+) on joinKey
+| where type in~ ("microsoft.copilotstudio/agents")
+| order by tostring(properties.createdAt) desc, id asc</pre>
+</div>
+<div class="pane" data-tab="Resultado real">
+<ul>
+<li><b>{n} registros</b>, todos <code>microsoft.copilotstudio/agents</code>, localização <code>southamerica</code>.</li>
+<li>Ambiente <code>{environment name}</code>, tipo <code>Default</code>, não gerenciado. O join funcionou para todos os registros.</li>
+<li>Campos de <code>properties</code> em camelCase, por exemplo <code>displayName</code>, <code>ownerId</code>, <code>isQuarantined</code>, <code>authentication</code>, <code>channels</code>, <code>sharedWithEditors</code>.</li>
+</ul>
+</div>
+</div>
+</details>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html#inventario">Inventário</a><a href="04_chamadas_e_schemas.html#rg-validada">Consulta validada</a><a href="04_chamadas_e_schemas.html#auth">Autenticação</a><a href="03_playbooks.html#pb-g1">Playbook G1</a></div>
+</section>
+
+<section id="consultas">
+<h2><span class="n">3</span>Consultas de governança</h2>
+<p class="lead">Cinco consultas no Resource Graph Explorer. As três primeiras têm saída real confirmada.</p>
+
+<details class="demo" id="demo-q1">
+<summary><span class="m get">KQL</span>Q1 · Quais agentes existem? <span class="tag">Demo</span><span class="src okc">validada</span><a class="go" href="04_chamadas_e_schemas.html#q1">referência →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Consulta">
+<pre data-label="KQL">PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| project
+    AgentName = name,
+    DisplayName = tostring(properties.displayName),
+    CreatedAt = todatetime(properties.createdAt),
+    EnvironmentId = tostring(properties.environmentId),
+    Owner = tostring(properties.ownerId)
+| order by CreatedAt desc</pre>
+</div>
+<div class="pane" data-tab="Resultado">
+<p>Consulta anterior: {n} de {n} resultados, do mais recente ao mais antigo.</p>
+<p class="note">Na consulta anterior, a coluna Owner lia properties.owner e veio vazia em todas as linhas. A consulta agora lê properties.ownerId, o campo que aparece na saída real. Resultado da versão corrigida: ainda não fornecido.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-q2">
+<summary><span class="m get">KQL</span>Q2 · Quantos agentes por ambiente? <span class="tag">Demo</span><span class="src okc">validada</span><a class="go" href="04_chamadas_e_schemas.html#q2">referência →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Consulta">
+<pre data-label="KQL">PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| summarize Agents = count by EnvironmentId = tostring(properties.environmentId)
+| order by Agents desc</pre>
+</div>
+<div class="pane" data-tab="Resultado">
+<div class="tw"><table><tr><th>EnvironmentId</th><th>Agents</th></tr>
+<tr><td><code>default-{environment id}</code></td><td>{n}</td></tr>
+<tr><td><code>{environment id}</code></td><td>{n}</td></tr></table></div>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-q3">
+<summary><span class="m get">KQL</span>Q3 · Quais ambientes têm mais agentes? <span class="tag">Demo</span><span class="src okc">validada</span><a class="go" href="04_chamadas_e_schemas.html#q3">referência →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Consulta">
+<pre data-label="KQL">PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| extend joinKey = tolower(tostring(properties.environmentId))
+| join kind=leftouter (
+    PowerPlatformResources
+    | where type =~ &quot;microsoft.powerplatform/environments&quot;
+    | project
+        joinKey = tolower(tostring(name)),
+        EnvironmentName = tostring(properties.displayName)
+) on joinKey
+| summarize Agentes = count by EnvironmentName
+| order by Agentes desc</pre>
+</div>
+<div class="pane" data-tab="Resultado">
+<div class="tw"><table><tr><th>EnvironmentName</th><th>Agentes</th></tr>
+<tr><td>{environment name}</td><td>{n}</td></tr>
+<tr><td>(vazio)</td><td>{n}</td></tr></table></div>
+<p class="note">Agentes cujo ambiente não encontra par no join aparecem com o nome vazio. A causa não foi verificada.</p>
+<p class="note info">Consulta corrigida: os agentes são filtrados antes do join e o nome do ambiente é convertido com tostring. O resultado acima é da consulta anterior; o da versão corrigida ainda não foi fornecido.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-q4">
+<summary><span class="m get">KQL</span>Q4 · Agentes que consomem arquivos no Dataverse <span class="tag">Demo</span><span class="src v5">sem resultado</span><a class="go" href="04_chamadas_e_schemas.html#q4">consulta completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Situação">
+<p class="note">Resultado de referência ainda não disponível. Os campos <code>lastPublishedAt</code> e <code>componentsCounts.knowledgeByType</code> não aparecem na primeira linha da saída real. Confirmar com uma execução antes de usar.</p>
+<p>Critérios da consulta: conhecimento com arquivos ou fontes Dataverse; nunca publicado ou publicado há mais de 180 dias; exclui agentes criados no Agent Builder e agentes CLI. O texto completo da consulta está na referência.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-q5">
+<summary><span class="m get">KQL</span>Q5 · Agentes do GitHub Copilot <span class="tag">Demo</span><span class="src v5">sem resultado</span><a class="go" href="04_chamadas_e_schemas.html#q5">consulta completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Situação">
+<p class="note">Resultado de referência ainda não disponível. A classificação depende de <code>isCLIAgent == true</code>. Na primeira linha da saída real, <code>isCLIAgent</code> é <code>false</code>.</p>
+</div>
+</div>
+</details>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html#rg-governanca">Todas as consultas</a><a href="01_adocao.html#fontes">Fontes de adoção</a></div>
+</section>
+
+<section id="camadas">
+<h2><span class="n">4</span>Camadas de dados</h2>
+<div class="flow"><span>Ingestão diária</span><i>→</i><span>Camada bruta</span><i>→</i><span>Tabela-mestre de agentes</span><i>→</i><span>Painel</span></div>
+<div class="tw" style="margin-top:12px"><table>
+<tr><th>Tabela</th><th>Chave</th><th>Origem</th></tr>
+<tr><td>DimAgente</td><td>id do agente + ambiente</td><td>Inventário, Starter Kit, admin_pvas</td></tr>
+<tr><td>DimAmbiente</td><td>environmentId</td><td>Inventário</td></tr>
+<tr><td>DimPessoa</td><td>UPN</td><td>Graph</td></tr>
+<tr><td>FatoUsoRecurso / FatoCreditos</td><td>agente + recurso + data</td><td>Starter Kit / licensing</td></tr>
+<tr><td>FatoArmazenamentoBusca</td><td>agente + ambiente + data da foto</td><td>Dataverse Search</td></tr>
+<tr><td>LimitesAgentes / HistoricoBloqueios</td><td>botId + ambiente</td><td>Automação de bloqueio (seção 8)</td></tr>
+</table></div>
+<p class="note">Nomes de agente só se cruzam pelo nome no Dataverse Search. Normalize maiúsculas e acentos, e use nome + ambiente.</p>
+
+<details class="demo" id="demo-search">
+<summary><span class="m get">GET</span>Armazenamento de busca por agente <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#dv-search">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Dataverse Search">GET https://{org}.crm.dynamics.com/api/search/v1.0/entitystatisticsreport
+Authorization: Bearer {token}
+Accept: application/json</pre>
+<p>Autenticação por device code, um login por ambiente.</p>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<p>Lista com uma linha por combinação agente/fonte. Campos da API: <span class="nd">não documentado</span>. Os nomes <code>sizeBytes</code>, <code>sizeMB</code>, <code>sizeGB</code> e <code>percentual</code> são citados, mas a origem (API ou script) não está confirmada.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-pvas">
+<summary><span class="m get">GET</span>Responsável e órfãos (admin_pvas) <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#coe-pvas">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Dataverse v9.1">GET https://{org}.crm.dynamics.com/api/data/v9.1/admin_pvas
+GET https://{org}.crm.dynamics.com/api/data/v9.1/admin_pvas?fetchXml=&lt;fetch&gt;…&lt;/fetch&gt;   (URL-encoded)</pre>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<p class="nd">Sem resposta documentada.</p>
+</div>
+</div>
+</details>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html#coe-starterkit">Starter Kit</a><a href="04_chamadas_e_schemas.html#coe-pvas">admin_pvas</a><a href="04_chamadas_e_schemas.html#dv-search">Dataverse Search</a></div>
+</section>
+
+<section id="risco">
+<h2><span class="n">5</span>Indicadores de risco</h2>
+<div class="grid">
+<div class="card"><b>Órfãos e sem dono</b><span class="d">Agentes sem responsável.</span></div>
+<div class="card"><b>Quarentena</b><span class="d">Campo <code>is_quarantined</code>.</span></div>
+<div class="card"><b>Ambiente consumindo do pool do tenant</b><span class="d">Regra TenantPool ligada e alerta de consumo por ambiente. <a href="04_chamadas_e_schemas.html#alocacao-ambiente"><span class="src okc">doc oficial</span></a></span></div>
+<div class="card"><b>Compartilhamento amplo</b><span class="d">Muitas pessoas ou grupos com permissão de edição.</span></div>
+<div class="card"><b>Web search, HTTP e MCP</b><span class="d">Capacidades que precisam de revisão.</span></div>
+<div class="card"><b>Identidade Entra</b><span class="d">Cobertura de agentes com Entra Agent ID.</span></div>
+<div class="card"><b>Criadores concentrados</b><span class="d">Quem cria mais agentes.</span></div>
+</div>
+<div class="refs"><b>Referências</b><a href="#demo-q1" onclick="document.getElementById('demo-q1').open=true">Q1 · agentes</a><a href="#demo-q5" onclick="document.getElementById('demo-q5').open=true">Q5 · GitHub Copilot</a><a href="04_chamadas_e_schemas.html#rg-validada">Campos de <code>properties</code></a></div>
+</section>
+
+<section id="creditos">
+<h2><span class="n">6</span>Otimização de créditos</h2>
+<p class="lead">Use os dados para descobrir <b>onde</b> o consumo acontece antes de agir.</p>
+<div class="tw"><table>
+<tr><th>Sinal</th><th>Ação</th></tr>
+<tr><td>Respostas generativas concentram o volume faturável</td><td>Converter perguntas frequentes e determinísticas em tópicos</td></tr>
+<tr><td>Modelo de raciocínio profundo habilitado</td><td>Restringir a casos complexos; usar o modelo padrão nos demais</td></tr>
+<tr><td>Gatilhos frequentes em agente autônomo</td><td>Revisar frequência e adicionar condições</td></tr>
+<tr><td>Muitas ações por conversa</td><td>Consolidar ferramentas e eliminar duplicidades</td></tr>
+<tr><td>Web search sem necessidade</td><td>Desabilitar e usar fontes corporativas curadas</td></tr>
+<tr><td>Muito armazenamento de busca</td><td>Remover arquivos duplicados e obsoletos; preferir SharePoint referenciado a upload</td></tr>
+<tr><td>Instruções muito extensas</td><td>Enxugar e mover referência para conhecimento</td></tr>
+<tr><td>Consumo concentrado em poucos agentes</td><td>Showback por dono e revisão técnica dos maiores consumidores</td></tr>
+</table></div>
+
+<h3>Gestão de custos por API (Cost Management e Usage Reports)</h3>
+<p class="lead">Catálogo com 39 chamadas, parâmetros completos e links da Microsoft, mantido em documento próprio sem alteração de estrutura. <span class="src">doc custos</span></p>
+<div class="grid">
+<div class="card"><b>Cost Management (Graph beta)</b><span class="d">Saldo de créditos, políticas, públicos, serviços, alertas, uso por usuário e grupo e solicitações de crédito.</span></div>
+<div class="card"><b>Usage Reports (Power Platform)</b><span class="d">Consumo por agente, recurso e ambiente, com geração assíncrona: gerar, acompanhar, baixar.</span></div>
+<div class="card"><b>Comandos</b><span class="d">Conector Power Platform for Admins V2, PAC CLI e PowerShell REST.</span></div>
+</div>
+<p class="note">Esta API é de créditos, não financeira: não retorna moeda, preço, fatura nem forecast. Está em <b>preview</b> (Graph /beta e Usage Reports em Public Preview). <span class="src">doc custos</span></p>
+<div class="refs"><b>Referências</b><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#catalogo">Catálogo de 39 chamadas</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#usage-reports">Consumo por agente</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#comandos">Comandos</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#permissoes">Permissões</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#integracao-limites">Integração com limite de créditos</a></div>
+
+<details class="demo" id="demo-alocacao-ambiente">
+<summary><span class="m get">GET</span>Créditos alocados por ambiente (alerta e TenantPool) <span class="tag">Demo</span><span class="src okc">doc oficial</span><a class="go" href="04_chamadas_e_schemas.html#alocacao-ambiente">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · api.powerplatform.com">GET https://api.powerplatform.com/licensing/allocationsByEnvironment?api-version=2024-10-01
+Authorization: Bearer {token}</pre>
+<p>Só leitura. Lista todos os ambientes de uma vez.</p>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<pre data-label="200 OK · exemplo enviado (IDs fictícios)">[
+  {
+    &quot;environmentId&quot;: &quot;aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&quot;,
+    &quot;currencyAllocations&quot;: [
+      {
+        &quot;currencyType&quot;: &quot;MCSMessages&quot;,
+        &quot;allocated&quot;: 10000,
+        &quot;autoAllocated&quot;: 0,
+        &quot;enforcementRules&quot;: [
+          { &quot;ruleType&quot;: &quot;TenantPool&quot;, &quot;enabled&quot;: false },
+          { &quot;ruleData&quot;: { &quot;value&quot;: &quot;80&quot; }, &quot;ruleType&quot;: &quot;Alert&quot;, &quot;enabled&quot;: true }
+        ]
+      },
+      { &quot;currencyType&quot;: &quot;MCSSessions&quot;, &quot;allocated&quot;: 0, &quot;autoAllocated&quot;: 0 }
+    ]
+  }
+]</pre>
+</div>
+<div class="pane" data-tab="O que olhar">
+<ul>
+<li>allocated: quanto o ambiente tem alocado (FinOps).</li>
+<li>Alert ligado e ruleData.value: o percentual que dispara o alerta. Ambiente sem alerta merece revisão.</li>
+<li>TenantPool ligado: o ambiente consome a capacidade do tenant além da própria cota (risco de custo). Desligado: para no limite (risco de indisponibilidade).</li>
+</ul>
+</div>
+</div>
+</details>
+<details class="demo" id="demo-licensing">
+<summary><span class="m put">PUT</span>Alocar capacidade e limite por agente <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#licensing">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Disponível">
+<pre data-label="GET · api.powerplatform.com">GET https://api.powerplatform.com/licensing/allocationsV2/availability?$filter=EntitlementId in ('MCSMessages')&amp;api-version=2024-10-01
+Authorization: Bearer {token}
+
+HTTP/1.1 200 OK
+{
+  "scope": { "tenantId": "{tenantId}" },
+  "entitlementAllocationsAvailable": [
+    { "entitlementId": "MCSMessages", "availableQuantity": 250000, "unit": "Count" }
+  ]
+}</pre>
+</div>
+<div class="pane" data-tab="Alocar ao ambiente">
+<pre data-label="PUT · TenantPool desligado">PUT https://api.powerplatform.com/licensing/allocationsV2?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "scope": { "environmentId": "{environmentId}" },
+  "allocatedEntitlements": [ {
+      "entitlementId": "MCSMessages",
+      "allocation": { "quantity": 25000, "unit": "Count" },
+      "enforcementRules": [ { "ruleType": "TenantPool", "enabled": false } ]
+  } ]
+}
+
+HTTP/1.1 200 OK
+{ "isErrorResult": false, "statusCode": 200 }</pre>
+<p>O PUT substitui o conjunto de regras: envie sempre o conjunto completo.</p>
+</div>
+<div class="pane" data-tab="Limite por agente">
+<pre data-label="PUT">PUT https://api.powerplatform.com/licensing/environments/{environmentId}/entitlements/MCSMessages/resources/{botId}/threshold?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{ "limit": 5000 }</pre>
+<p class="nd">Resultado: sem resposta documentada.</p>
+</div>
+</div>
+</details>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html#licensing">Licensing</a><a href="04_chamadas_e_schemas.html#alocacao-ambiente">Alocação por ambiente</a><a href="03_playbooks.html#pb-g3">Playbook G3</a></div>
+</section>
+
+<section id="controles">
+<h2><span class="n">7</span>Controles preventivos</h2>
+<div class="grid">
+<div class="card"><b>Ambientes</b><span class="d">Desestimular criação no Default. Dev e produção separados, com Managed Environments.</span></div>
+<div class="card"><b>Alocação de capacidade</b><span class="d">Cota de créditos por ambiente.</span></div>
+<div class="card"><b>Gate de publicação</b><span class="d">Dono, justificativa, fontes, autenticação e testes antes de produção.</span></div>
+<div class="card"><b>Limite por agente</b><span class="d">Teto mensal com alerta e bloqueio (seção 8).</span></div>
+</div>
+<p class="note">Os volumes do Starter Kit <b>não são valores monetários</b>. Use a tabela de tarifas vigente para converter em custo.</p>
+</section>
+
+<section id="bloqueio">
+<h2><span class="n">8</span>Bloqueio automático <span class="src v5">proposta</span></h2>
+<p class="note">Esta seção descreve uma <b>proposta</b>. Sem evidência de implantação.</p>
+<div class="tw"><table>
+<tr><th>Consumo × limite</th><th>Ação</th></tr>
+<tr><td>Menos de 80%</td><td>Registrar no histórico</td></tr>
+<tr><td>80% a 99%</td><td>Avisar dono e governança</td></tr>
+<tr><td>100% ou mais</td><td>Quarentena, chamado no ITSM e aviso ao dono</td></tr>
+<tr><td>Virada do mês ou exceção aprovada</td><td>Liberar da quarentena e registrar o aprovador</td></tr>
+</table></div>
+<p>O consumo chega com atraso, então o bloqueio não é instantâneo. Combine com o limite nativo e uma margem de segurança. Bloqueie só agentes cadastrados e teste fora de produção.</p>
+<div class="grid">
+<div class="card"><b>Caminho nativo</b><span class="d">Limite por agente e TenantPool desligado nos ambientes não críticos.</span></div>
+<div class="card"><b>Caminho por conectores</b><span class="d">Conector Power Platform for Admins V2 no Power Automate. Confirme as ações no seu tenant; se não existirem, use conector personalizado.</span></div>
+</div>
+
+<details class="demo" id="demo-quarentena">
+<summary><span class="m post">POST</span>Quarentena do agente <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#quarentena">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Status">
+<pre data-label="GET · token de usuário">GET https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine?api-version=1
+Authorization: Bearer {userToken}
+
+HTTP/1.1 200 OK
+{ "isBotQuarantined": false, "lastUpdateTimeUtc": "2026-11-10T13:05:22Z" }</pre>
+</div>
+<div class="pane" data-tab="Aplicar">
+<pre data-label="POST">POST https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine/SetAsQuarantined?api-version=1
+Authorization: Bearer {userToken}
+Content-Length: 0
+
+HTTP/1.1 200 OK
+{ "isBotQuarantined": true, "lastUpdateTimeUtc": "2026-11-10T13:06:01Z" }</pre>
+</div>
+<div class="pane" data-tab="Liberar">
+<pre data-label="POST">POST https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine/SetAsUnquarantined?api-version=1
+Authorization: Bearer {userToken}
+Content-Length: 0</pre>
+<p class="nd">Resultado: sem resposta documentada.</p>
+</div>
+</div>
+</details>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html#quarentena">Quarentena</a><a href="03_playbooks.html#pb-g2">Playbook G2</a></div>
+</section>
+
+<section id="ciclo">
+<h2><span class="n">9</span>Ciclo de vida e limpeza</h2>
+<div class="flow"><span>1. Identificar (sem uso há mais de 90 dias, sem dono)</span><i>→</i><span>2. Notificar dono (15 dias)</span><i>→</i><span>3. Quarentena ou despublicar</span><i>→</i><span>4. Arquivar e exportar</span><i>→</i><span>5. Excluir e limpar conhecimento</span></div>
+<p>Exclua da análise os agentes internos da Microsoft. Trate com cuidado os agentes sem data de último uso: a ausência de data não prova ausência de uso.</p>
+</section>
+
+<section id="roadmap">
+<h2><span class="n">10</span>Roadmap de governança</h2>
+<div class="grid">
+<div class="card"><b>1 · Visibilidade</b><span class="d">Inventário e Starter Kit. Painel de agentes, ambientes, publicados e donos.</span></div>
+<div class="card"><b>2 · Consumo</b><span class="d">Créditos por agente e recurso, Dataverse Search, maiores consumidores.</span></div>
+<div class="card"><b>3 · Controle</b><span class="d">Alocação por ambiente, limites por agente, quarentena, gate de publicação, showback.</span></div>
+<div class="card"><b>4 · Otimização contínua</b><span class="d">Limpeza mensal, revisão de modelos e gatilhos, auditoria Purview.</span></div>
+</div>
+</section>
+
+<section id="referencias">
+<h2>Referências</h2>
+<div class="panel">
+<ol class="reflist">
+<li><a href="04_chamadas_e_schemas.html">04_chamadas_e_schemas.html</a> — chamadas, exemplos e resultados esperados.</li>
+<li><a href="01_adocao.html">01_adocao.html</a> — adoção. <a href="03_playbooks.html">03_playbooks.html</a> — playbooks.</li>
+</ol>
+</div>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Governança</footer>
+<script src="monitor/status.js"></script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

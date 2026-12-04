@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adoção do Copilot</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero">
+<span class="eyebrow">Guia 1 de 3</span>
+<h1>Adoção do Copilot</h1>
+<p>Quem tem acesso, quem usa e o que é usado. Cada fonte tem uma demonstração da chamada que a alimenta, com a resposta esperada.</p>
+</header>
+<main>
+
+<section id="perguntas">
+<h2><span class="n">1</span>Perguntas de adoção</h2>
+<div class="grid">
+<div class="card"><b>Quem tem acesso?</b><span class="d">Pessoas com licença do Microsoft 365 Copilot.</span></div>
+<div class="card"><b>Quem usa?</b><span class="d">Atividade no Copilot por produto e interações registradas.</span></div>
+<div class="card"><b>O que é usado?</b><span class="d">Agentes publicados, último uso e acionamentos.</span></div>
+</div>
+<div class="refs"><b>Referências</b><a href="#fontes">Fontes</a><a href="#indicadores">Indicadores</a></div>
+</section>
+
+<section id="fontes">
+<h2><span class="n">2</span>Fontes de dados de adoção</h2>
+<div class="tw"><table>
+<tr><th>Sinal</th><th>O que mostra</th><th>Fonte</th></tr>
+<tr><td>Licenças M365 Copilot</td><td>Usuários licenciados, conta habilitada ou desabilitada, cargo, departamento e empresa quando preenchidos</td><td>Microsoft Graph</td></tr>
+<tr><td>Atividade no M365 Copilot</td><td>Data da última atividade geral e por produto (Copilot Chat, Teams, Word, Excel, PowerPoint, Outlook, OneNote, Loop)</td><td>Graph, relatório de uso</td></tr>
+<tr><td>Interações do Copilot</td><td>Eventos <i>CopilotInteraction</i> por período e usuário</td><td>Purview (auditoria)</td></tr>
+<tr><td>Último uso e último recurso</td><td>Data do último uso de cada agente e recurso utilizado</td><td>CoE Starter Kit</td></tr>
+<tr><td>Acionamentos</td><td>Quantidade de acionamentos e data do último acionamento de cada agente</td><td>CoE Power Platform</td></tr>
+<tr><td>Sessões e resultado</td><td>Sessões por agente, canal, turnos e resultado (resolvido, escalado, abandonado)</td><td>Tabela conversationtranscript</td></tr>
+<tr><td>Consumo de créditos</td><td>Consumo por usuário, grupo, serviço e agente. "Ativo" significa consumo maior que zero no período coletado</td><td>Cost Management API e Usage Reports <a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#catalogo"><span class="src">doc custos</span></a></td></tr>
+</table></div>
+
+<h3>Demonstração das chamadas</h3>
+<p class="lead">Abra uma fonte para ver a chamada e a resposta esperada. Exemplos são ilustrativos.</p>
+
+<details class="demo" id="demo-graph-users">
+<summary><span class="m get">GET</span>Usuários com licença do M365 Copilot <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#graph-users">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Graph v1.0">GET https://graph.microsoft.com/v1.0/users?$filter=assignedLicenses/any(x:x/skuId eq {skuIdCopilot})&amp;$count=true&amp;$select=displayName,userPrincipalName,mail,accountEnabled,jobTitle,department,companyName
+Authorization: Bearer {token}
+ConsistencyLevel: eventual</pre>
+<p>Permissão <code>User.Read.All</code>. O <code>skuId</code> vem de <code>GET /v1.0/subscribedSkus</code>.</p>
+<p>O skuId do Microsoft 365 Copilot tem mais de uma variante na documentação oficial (por exemplo Microsoft_365_Copilot e M365_Copilot). Confirme qual o seu tenant usa pelo subscribedSkus. <span class="src okc">doc oficial</span> <a href="04_chamadas_e_schemas.html#graph-users">Tabela de skuIds</a></p>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<p>Não há exemplo oficial para esta chamada exata. A documentação oficial mostra a listagem sem $select, com os campos displayName, userPrincipalName, mail, jobTitle e id, entre outros. <span class="src okc">doc oficial</span> <a href="04_chamadas_e_schemas.html#graph-users">Resposta completa</a></p>
+<p>Validada no tenant com o skuId 639dec6b-bb19-468b-871c-c5c441c4b0cb: veio value[] com os sete campos do $select e @odata.nextLink. <span class="src okc">validada</span> <a href="04_chamadas_e_schemas.html#graph-users">Resposta real</a></p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-graph-usage">
+<summary><span class="m get">GET</span>Relatório de uso do Copilot <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#graph-usage">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Graph v1.0">GET https://graph.microsoft.com/v1.0/copilot/reports/getMicrosoft365CopilotUsageUserDetail(period='D180')?$format=text/csv
+Authorization: Bearer {token}</pre>
+<p>Permissão <code>Reports.Read.All</code>. Padrão configurado: 180 dias.</p>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<pre data-label="HTTP">HTTP/1.1 302 Found
+Location: https://reports.office.com/data/download/...   ← URL temporária do CSV</pre>
+<p>A resposta indica um endereço temporário para obter o arquivo. A documentação oficial lista as colunas do CSV e, na rota /copilot v1.0, mostra 200 OK com o CSV no corpo, sem 302. <span class="src okc">doc oficial</span> <a href="04_chamadas_e_schemas.html#graph-usage">Colunas e discrepância</a></p>
+<p>Validada em JSON na rota /beta/copilot/reports, sem $format: por usuário, a última atividade por produto e, no período, dias ativos e prompts enviados. <span class="src okc">validada</span> <a href="04_chamadas_e_schemas.html#graph-usage">Resposta real</a></p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-purview">
+<summary><span class="m post">POST</span>Interações do Copilot (Purview) <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#purview">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="1 · Criar consulta">
+<pre data-label="HTTP · Graph beta">POST https://graph.microsoft.com/beta/security/auditLog/queries
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "displayName": "AIInteractions_2026-11-01",
+  "filterStartDateTime": "2026-11-01T00:00:00Z",
+  "filterEndDateTime": "2026-11-01T23:59:59Z",
+  "serviceFilters": ["Copilot"],
+  "operationFilters": ["CopilotInteraction"]
+}</pre>
+<p>Resultado: <code>id</code> e <code>status</code>. <code>201 Created</code> com <code>"status": "notStarted"</code>.</p>
+</div>
+<div class="pane" data-tab="2 · Status">
+<pre data-label="HTTP">GET https://graph.microsoft.com/beta/security/auditLog/queries/{queryId}
+→ { "id": "{queryId}", "status": "running" }   ...   { "status": "succeeded" }</pre>
+</div>
+<div class="pane" data-tab="3 · Registros">
+<pre data-label="HTTP">GET https://graph.microsoft.com/beta/security/auditLog/queries/{queryId}/records
+→ {
+    "value": [ { "id": "...", "createdDateTime": "...", "auditLogRecordType": "copilotInteraction",
+                 "operation": "CopilotInteraction", "userPrincipalName": "...", "auditData": { ... } } ],
+    "@odata.nextLink": "..."
+  }</pre>
+<p>Paginação: seguir <code>@odata.nextLink</code>. Conteúdo de <code>auditData</code>: <span class="nd">não documentado</span>.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-transcripts">
+<summary><span class="m get">GET</span>Sessões e resultado (transcrições) <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#transcripts">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Dataverse v9.2">GET https://{org}.crm.dynamics.com/api/data/v9.2/conversationtranscripts?$select=conversationtranscriptid,name,conversationstarttime,createdon,content,metadata,schematype,_bot_conversationtranscriptid_value&amp;$filter=createdon gt 2026-11-01T00:00:00Z&amp;$orderby=createdon asc
+Prefer: odata.maxpagesize=500, odata.include-annotations="*"</pre>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<pre data-label="200 OK · exemplo">{
+  "value": [ {
+      "conversationtranscriptid": "6a1f...",
+      "name": "8f2c...",
+      "conversationstarttime": "2026-11-01T12:03:44Z",
+      "createdon": "2026-11-01T12:35:10Z",
+      "_bot_conversationtranscriptid_value": "{botId}",
+      "metadata": "{\"BotId\":\"...\",\"AADTenantId\":\"...\",\"BotName\":\"Agente Exemplo\"}",
+      "content": "{\"activities\":[ ... ]}"
+  } ],
+  "@odata.nextLink": "https://{org}.crm.dynamics.com/api/data/v9.2/conversationtranscripts?$skiptoken=..."
+}</pre>
+<p>Campos dentro de <code>content</code> variam por esquema, canal e versão.</p>
+</div>
+</div>
+</details>
+
+<details class="demo" id="demo-starterkit">
+<summary><span class="m get">GET</span>Último uso e recursos (CoE Starter Kit) <span class="tag">Demo</span><a class="go" href="04_chamadas_e_schemas.html#coe-starterkit">referência completa →</a></summary>
+<div class="db">
+<div class="pane" data-tab="Chamada">
+<pre data-label="HTTP · Dataverse v9.1">GET https://{org}.crm.dynamics.com/api/data/v9.1/cat_agentdetailses
+Authorization: Bearer {token}
+Accept: application/json
+OData-MaxVersion: 4.0
+OData-Version: 4.0
+Prefer: odata.maxpagesize=5000, odata.include-annotations="OData.Community.Display.V1.FormattedValue"</pre>
+<p>As referências divergem entre v9.1 e v9.2. <span class="pend">Ainda não confirmado.</span></p>
+</div>
+<div class="pane" data-tab="Resposta esperada">
+<pre data-label="exemplo">{
+  "@odata.context": "https://{org}.crm.dynamics.com/api/data/v9.2/$metadata#cat_agentdetailses",
+  "value": [ { "cat_agentdetailsid": "...", "cat_name": "Agente Exemplo" } ],
+  "@odata.nextLink": "...?$skiptoken=..."
+}</pre>
+<p>Nomes lógicos das colunas: <span class="nd">não documentados</span>.</p>
+</div>
+</div>
+</details>
+
+<div class="refs"><b>Referências desta seção</b>
+<a href="04_chamadas_e_schemas.html#graph-users">Graph · usuários</a>
+<a href="04_chamadas_e_schemas.html#graph-usage">Graph · uso</a>
+<a href="04_chamadas_e_schemas.html#purview">Purview</a>
+<a href="04_chamadas_e_schemas.html#transcripts">Transcrições</a>
+<a href="04_chamadas_e_schemas.html#coe-starterkit">Starter Kit</a>
+<a href="04_chamadas_e_schemas.html#auth">Autenticação</a>
+</div>
+</section>
+
+<section id="indicadores">
+<h2><span class="n">3</span>Indicadores</h2>
+<div class="grid">
+<div class="card"><b>Dias desde o último uso</b><span class="d">Faixas: 0–30, 31–90 e mais de 90 dias.</span></div>
+<div class="card"><b>Publicados × não publicados</b><span class="d">Quantos agentes estão publicados.</span></div>
+<div class="card"><b>Sessões e taxa de resolução</b><span class="d">Resolvido, escalado e abandonado sobre o total.</span></div>
+<div class="card"><b>Licenças sem atividade</b><span class="d">Licenciados sem atividade na janela do relatório.</span></div>
+<div class="card"><b>Uso por canal</b><span class="d">Sessões por canal (Teams, Direct Line, pva-studio).</span></div>
+<div class="card"><b>Interações por usuário</b><span class="d">Eventos Purview agrupados por usuário e período.</span></div>
+</div>
+<div class="refs"><b>Referências</b><a href="#demo-graph-usage" onclick="document.getElementById('demo-graph-usage').open=true">Demo · uso Graph</a><a href="#demo-transcripts" onclick="document.getElementById('demo-transcripts').open=true">Demo · transcrições</a><a href="#demo-purview" onclick="document.getElementById('demo-purview').open=true">Demo · Purview</a></div>
+</section>
+
+<section id="perguntas-dados">
+<h2><span class="n">4</span>Perguntas que os dados respondem</h2>
+<div class="grid">
+<div class="card"><b>Licenças e atividade</b><span class="d">Quais usuários têm licença e conta habilitada? Qual a última atividade por produto? Quais licenças estão sem atividade?</span></div>
+<div class="card"><b>Agentes</b><span class="d">Quais têm uso recente e quais estão há mais de 90 dias parados? Qual o último recurso usado? Quais estão publicados?</span></div>
+<div class="card"><b>Sessões</b><span class="d">Quantas sessões por agente, canal e dia? Qual a taxa de resolução, escalonamento e abandono?</span></div>
+</div>
+</section>
+
+<section id="leitura">
+<h2><span class="n">5</span>Como ler os dados de adoção</h2>
+<div class="note">
+<ul>
+<li>O relatório do Graph traz <b>datas de última atividade</b>, não quantidade de interações. Ausência de data significa ausência no relatório recebido, não prova de que a pessoa nunca usou.</li>
+<li>Acionamentos e sessões <b>não são usuários únicos</b>. Uma pessoa pode gerar muitas sessões.</li>
+<li>Configurar um recurso não prova que ele é usado. O último uso e os volumes do Starter Kit precisam ser confirmados na fonte antes de comparar períodos.</li>
+<li>Usos registrados não medem satisfação. Para isso, use CSAT (quando existir) e análise dos resultados das sessões.</li>
+</ul>
+</div>
+<div class="refs"><b>Referências</b><a href="03_playbooks.html#pb-a1">Playbook A1</a><a href="03_playbooks.html#pb-a2">Playbook A2</a><a href="03_playbooks.html#pb-a3">Playbook A3</a></div>
+</section>
+
+<section id="frequencia">
+<h2><span class="n">6</span>Frequência de coleta</h2>
+<div class="grid">
+<div class="card"><b>Transcrições</b><span class="d">No mínimo diária, para manter histórico além dos 30 dias de retenção.</span></div>
+<div class="card"><b>Purview</b><span class="d">Diária, com janela de 1 dia.</span></div>
+<div class="card"><b>Graph (uso M365)</b><span class="d">Período configurado de 180 dias por padrão.</span></div>
+</div>
+</section>
+
+<section id="referencias">
+<h2>Referências</h2>
+<div class="panel">
+<ol class="reflist">
+<li><a href="04_chamadas_e_schemas.html">04_chamadas_e_schemas.html</a> — chamadas, exemplos e resultados esperados.</li>
+<li><a href="02_governanca.html">02_governanca.html</a> — inventário, risco, custo e ciclo de vida.</li>
+<li><a href="03_playbooks.html">03_playbooks.html</a> — playbooks básicos de adoção e governança.</li>
+</ol>
+</div>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Adoção</footer>
+<script src="monitor/status.js"></script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

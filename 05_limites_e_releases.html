@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limites, custos e releases</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero">
+<span class="eyebrow">Acompanhamento</span>
+<h1>Limites, custos e releases</h1>
+<p>Os limites do Microsoft 365 Copilot e do Copilot Studio que mudam com frequência, os erros mais comuns, as tarifas em Copilot Credits, as dúvidas de licenciamento e as novidades recentes. Tudo vem das páginas oficiais da Microsoft, com link em cada bloco.</p>
+<p class="nd" style="margin-top:8px">Conteúdo lido nas páginas oficiais em 04/12/2026.</p>
+</header>
+<main>
+<section id="limites">
+<h2><span class="n">1</span>Limites a acompanhar</h2>
+<p class="lead">Limites publicados pela Microsoft que mudam com frequência. Cada bloco tem o link da página oficial; o monitor avisa quando ela muda.</p>
+<h3 id="tipos-arquivo">Tipos de arquivo do Microsoft 365 Copilot (trabalho ou escola)</h3>
+<p class="lead">Fonte: <a href="https://support.microsoft.com/en-us/microsoft-365-copilot/file-formats-supported-by-microsoft-365-copilot">support.microsoft.com/en-us/microsoft-365-copilot/file-formats-supported-by-microsoft-365-copilot</a> <span class="src okc">doc oficial</span></p>
+<p>Valem para Copilot Chat, Pages, Notebooks e Create, com licença do Copilot.</p>
+<div class="tw"><table><tr><th>Tarefa</th><th>Formatos</th></tr>
+<tr><td>Desenvolvimento de código</td><td><code>.js .jsx .tsx .py .java .cs .cpp .c .h .php .dart .css .lua .rs .pl .sql .bash .sh</code></td></tr>
+<tr><td>Configuração e marcação</td><td><code>.json .xml .yaml .yml .ini .config .utf8</code></td></tr>
+<tr><td>Criar documentos</td><td><code>.docx .doc .docm .pdf .txt .rtf .md .html .htm</code></td></tr>
+<tr><td>Criar apresentações</td><td><code>.docx .doc .pdf .pptx .ppsm</code></td></tr>
+<tr><td>Criar vídeos (arquivos de origem)</td><td><code>.ppt .pptx .pdf .doc .docx</code></td></tr>
+<tr><td>Análise de dados e planilhas</td><td><code>.xlsx .xls .xlsm .csv .tsv</code></td></tr>
+<tr><td>Entender, analisar e alterar imagens</td><td><code>.png .jpg .jpeg .gif .bmp</code></td></tr>
+<tr><td>Resumir informações</td><td><code>.docx .doc .pptx .pdf .html .loop .md .eml .msg</code></td></tr>
+<tr><td>Sistema e logs</td><td><code>.log</code></td></tr>
+<tr><td>Colaboração (Loop)</td><td><code>.loop .fluid</code></td></tr>
+</table></div>
+<ul>
+<li>Caminhos locais não são suportados: só arquivos enviados ou hospedados na nuvem.</li>
+<li>Sem permissão, ou com acesso restrito ao arquivo, o Copilot pode bloquear o envio.</li>
+<li>Documentos muito longos, PDFs grandes ou planilhas com muitas fórmulas: a Microsoft recomenda dividir em partes menores.</li>
+</ul>
+<h3 id="conhecimento">Fontes de conhecimento no Agent Builder</h3>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/en-us/plugins/agent-builder-add-knowledge">learn.microsoft.com/en-us/plugins/agent-builder-add-knowledge</a> <span class="src okc">doc oficial</span></p>
+<div class="tw"><table><tr><th>Fonte</th><th>Limite por agente</th></tr>
+<tr><td>Arquivos do SharePoint</td><td>até 100 arquivos</td></tr>
+<tr><td>Listas do SharePoint</td><td>1 lista, com no máximo 20.000 itens e 50 MB de texto; acima disso o agente trunca</td></tr>
+<tr><td>Arquivos do OneDrive</td><td>até 50 arquivos</td></tr>
+<tr><td>Arquivos enviados do computador (embutidos)</td><td>até 20 arquivos</td></tr>
+<tr><td>Sites públicos</td><td>até 4 URLs, com no máximo dois níveis e sem parâmetros de consulta</td></tr>
+<tr><td>Conectores do Microsoft 365 Copilot</td><td>sem limite numérico documentado; o administrador precisa habilitar</td></tr>
+</table></div>
+<p>Tamanho máximo dos arquivos embutidos, por tipo:</p>
+<div class="tw"><table><tr><th>Tipo</th><th>Limite</th></tr>
+<tr><td><code>.doc .docx .pdf .ppt .pptx .txt</code></td><td>512 MB</td></tr>
+<tr><td><code>.xls .xlsx</code></td><td>30 MB</td></tr>
+<tr><td><code>.html</code></td><td>não se aplica; só para SharePoint</td></tr>
+</table></div>
+<ul>
+<li>Com Restricted SharePoint Search ligado, o SharePoint não pode ser fonte de conhecimento.</li>
+<li>Arquivos embutidos ficam na geografia padrão do tenant e não são suportados em GCC.</li>
+<li>Information Barriers do Purview não se aplicam a arquivos embutidos: quem acessa o agente vê respostas baseadas neles.</li>
+<li>Arquivos com Double Key Encryption, ou com rótulos criptografados de outro tenant, são embutidos mas não são usados como conhecimento, sem mensagem de erro.</li>
+</ul>
+<h3 id="skills">Habilidades (skills) em agentes declarativos</h3>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/pt-br/plugins/declarative-agent-skills">learn.microsoft.com/pt-br/plugins/declarative-agent-skills</a> <span class="src okc">doc oficial</span></p>
+<div class="tw"><table><tr><th>Item</th><th>Agent Builder</th><th>Agents Toolkit</th></tr>
+<tr><td>Habilidades por agente</td><td>8</td><td>8</td></tr>
+<tr><td>Pacote</td><td>.zip de até 50 MB</td><td>diretório; .zip não é suportado</td></tr>
+<tr><td>Tamanho por arquivo</td><td>25 MB</td><td>sem limite por habilidade; pacote do app limitado a 10 MB</td></tr>
+<tr><td>Arquivos por pacote</td><td>350 no total</td><td>350 no total</td></tr>
+<tr><td>Profundidade de pastas</td><td>3</td><td>3</td></tr>
+<tr><td>Reuso entre agentes</td><td>não suportado</td><td>não suportado</td></tr>
+</table></div>
+<ul>
+<li>Arquivos de instrução e recurso: .json, .xml, .yaml, .yml, .ini, .config, .utf8, .docx, .doc, .docm, .pdf, .txt, .rtf, .md, .ppt, .pptx, .ppsm, .xlsx, .xls, .xlsm, .csv, .tsv, .html, .htm, .png, .jpg, .jpeg, .gif, .bmp, .log.</li>
+<li>Scripts: .py, .js, .mjs, .cjs, .ts, .mts, .sh, .bash.</li>
+<li>Os scripts rodam numa área isolada sem rede (exceto durante o uso do navegador), não instalam pacotes e não fazem chamadas autenticadas. Só usam os pacotes já instalados, como pandas, numpy, matplotlib, python-docx, openpyxl, LibreOffice, FFmpeg e Tesseract.</li>
+<li>Conectores, plugins de API e servidores MCP são usados pelo orquestrador do agente, não pelos scripts.</li>
+<li>Arquivos de habilidade ficam em contêineres do SharePoint Embedded no tenant. Rótulos de confidencialidade são mantidos; permissões definidas pelo usuário e Double Key Encryption não são suportadas.</li>
+</ul>
+<p class="note">A página em português é tradução automática da Microsoft. Em caso de dúvida, confira a versão em inglês.</p>
+<h3 id="skills-chat">Habilidades no Copilot Chat</h3>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/pt-br/plugins/build-copilot-chat-skills">learn.microsoft.com/pt-br/plugins/build-copilot-chat-skills</a> <span class="src okc">doc oficial</span></p>
+<ul>
+<li>Toda habilidade precisa de um arquivo SKILL.md, com nome e descrição no início.</li>
+<li>Nome: de 1 a 64 caracteres, letras minúsculas, números e hífens, sem hífen no início, no fim ou repetido. Em plugins, igual ao nome da pasta.</li>
+<li>Descrição: de 1 a 1.024 caracteres.</li>
+<li>Recomendação: SKILL.md com menos de 20.000 caracteres; material longo vai em arquivos de apoio.</li>
+<li>Envio direto: SKILL.md sozinho ou um ZIP com o SKILL.md na raiz, sem pasta extra acima dele.</li>
+<li>Os limites do Agent Builder e do Agents Toolkit não se aplicam ao envio de habilidade pessoal no Chat.</li>
+</ul>
+<h3 id="cotas-studio">Cotas e limites do Copilot Studio</h3>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas">learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas</a> <span class="src okc">doc oficial</span></p>
+<p>Cotas por ambiente Dataverse, em requisições por minuto (RPM) e por hora (RPH). Ao atingir a cota, o usuário recebe um aviso de falha ao mandar mensagem.</p>
+<div class="tw"><table><tr><th>Situação</th><th>Cota</th></tr>
+<tr><td>Mensagens a um agente (plano pago)</td><td>8.000 RPM</td></tr>
+<tr><td>IA generativa, 1 a 10 pacotes pré-pagos</td><td>50 RPM / 1.000 RPH</td></tr>
+<tr><td>IA generativa, 11 a 50 pacotes</td><td>80 RPM / 1.600 RPH</td></tr>
+<tr><td>IA generativa, 51 a 150 pacotes</td><td>100 RPM / 2.000 RPH</td></tr>
+<tr><td>Cada 10 pacotes acima de 150</td><td>+1 RPM / +20 RPH</td></tr>
+<tr><td>Ambientes de avaliação ou de desenvolvedor</td><td>10 RPM / 200 RPH</td></tr>
+<tr><td>Ambientes pay-as-you-go</td><td>100 RPM / 2.000 RPH</td></tr>
+</table></div>
+<div class="tw"><table><tr><th>Limite (app web)</th><th>Valor</th></tr>
+<tr><td>Fontes de conhecimento por agente</td><td>500, somando todos os tipos</td></tr>
+<tr><td>Tamanho de arquivo enviado</td><td>512 MB</td></tr>
+<tr><td>Arquivos enviados</td><td>500</td></tr>
+<tr><td>Tópicos por agente (Dataverse)</td><td>1.000</td></tr>
+<tr><td>Frases de gatilho por tópico</td><td>200</td></tr>
+<tr><td>Payload de conector</td><td>5 MB (450 KB em GCC)</td></tr>
+<tr><td>Streaming de resposta do modelo</td><td>5 minutos; acima disso aparece AIModelStreamingTimeout</td></tr>
+</table></div>
+<ul>
+<li>SharePoint: até 25 URLs de site por agente com orquestração generativa; só páginas modernas, sem componentes SPFx.</li>
+<li>Sem licença do Microsoft 365 Copilot no mesmo tenant, as respostas generativas só usam arquivos do SharePoint menores que 7 MB. Com a licença e o tenant graph grounding, até 200 MB.</li>
+<li>Listas do SharePoint: consultas usam só as primeiras 2.048 linhas; até 15 listas e 35.000 linhas por lista; no máximo 12 colunas de pesquisa na exibição padrão.</li>
+<li>OneDrive e SharePoint enviados: até 1.000 arquivos, 50 pastas e 10 níveis por fonte; 512 MB por arquivo; sincronização a cada 4 a 6 horas.</li>
+<li>Documentos com rótulo confidencial ou altamente confidencial, ou protegidos por senha, aparecem como prontos mas não geram respostas.</li>
+<li>Plano do Teams: 10 sessões por usuário a cada 24 horas, somando todos os agentes do tenant; 6.000 requisições da Power Platform a cada 24 horas.</li>
+<li>Assinatura padrão: 250.000 requisições da Power Platform por tenant a cada 24 horas. Esse limite não aumenta com mais pacotes do Copilot Studio.</li>
+</ul>
+</section>
+
+<section id="erros">
+<h2><span class="n">2</span>Erros comuns</h2>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing">learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing</a> <span class="src okc">doc oficial</span></p>
+<div class="tw"><table><tr><th>Erro ou sintoma</th><th>Causa</th><th>O que fazer</th><th>Fonte</th></tr>
+<tr><td>Erro ao publicar o agente (falta de capacidade)</td><td>O ambiente ou o tenant não tem mensagens pré-pagas nem pay-as-you-go suficientes.</td><td>Alocar capacidade ao ambiente, ligar o uso do pool do tenant ou vincular um plano pay-as-you-go.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing">FAQ</a></td></tr>
+<tr><td>Erro ao publicar o agente (licença)</td><td>Quem publica não tem Copilot Studio User License nem licença do Microsoft 365 Copilot.</td><td>Ter licença do Microsoft 365 Copilot; ou User License com mensagens alocadas ou com o pool do tenant ligado; ou só Office, se o agente não usar IA generativa. Licença de avaliação não publica.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing">FAQ</a></td></tr>
+<tr><td>&quot;This agent is currently unavailable. It has reached its usage limit. Please try again later.&quot;</td><td>O tenant passou de 125% da capacidade pré-paga e o ambiente não tem pay-as-you-go: os agentes do ambiente são bloqueados, inclusive em conversas em andamento.</td><td>Realocar capacidade, comprar mais ou ligar pay-as-you-go. O administrador recebe e-mail e aviso no Power Platform admin center.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management">Tarifas</a></td></tr>
+<tr><td><code>AIModelStreamingTimeout</code></td><td>A resposta do modelo passou de 5 minutos de streaming. O limite não é configurável.</td><td>Reduzir a complexidade da tarefa ou o tamanho da saída esperada.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas">Cotas</a></td></tr>
+<tr><td>Aviso de falha ao mandar mensagem</td><td>O ambiente atingiu a cota de requisições por minuto ou por hora.</td><td>Ver a tabela de cotas; a cota de IA generativa depende dos pacotes comprados.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas">Cotas</a></td></tr>
+<tr><td>Agent flow não inicia</td><td>O ambiente ficou sem Copilot Credits. Só novos agent flows são bloqueados; o agente segue respondendo.</td><td>Liberar créditos ao ambiente. O bloqueio é zerado na renovação mensal.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management">Tarifas</a></td></tr>
+<tr><td>Documento aparece como pronto mas não gera resposta</td><td>Rótulo confidencial ou altamente confidencial, ou arquivo protegido por senha.</td><td>Não há correção no agente: o documento não é indexado.</td><td><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-quotas">Cotas</a></td></tr>
+<tr><td>Falha ao enviar arquivo no Copilot</td><td>Formato não suportado, falta de permissão ou caminho local.</td><td>Converter o formato (por exemplo .doc para .docx), conferir a permissão e usar arquivo da nuvem.</td><td><a href="https://support.microsoft.com/en-us/microsoft-365-copilot/file-formats-supported-by-microsoft-365-copilot">Formatos</a></td></tr>
+</table></div>
+<p class="nd">O texto exato das duas mensagens de erro de publicação aparece como imagem na página da Microsoft e não foi transcrito.</p>
+<h3>Dúvidas frequentes que costumam virar chamado</h3>
+<ul>
+<li>A saudação proativa do agente é cobrada, mesmo que o usuário não responda.</li>
+<li>Conversas no chat de teste do Copilot Studio não consomem créditos.</li>
+<li>A capacidade não usada não passa para o mês seguinte: o consumo zera no dia 1 de cada mês.</li>
+<li>Recursos em preview são cobrados pela tabela normal e contam na capacidade.</li>
+<li>Agentes criados no Copilot Studio para Teams não consomem créditos. Agentes do Copilot Studio publicados no Teams consomem, mas não para usuários com licença do Microsoft 365 Copilot.</li>
+<li>Consumo do tenant: Power Platform admin center › Licensing › Products › Summary. Os dados são diários e podem atrasar.</li>
+<li>Excedente num ambiente não afeta os outros ambientes.</li>
+<li>Para impedir que usuários com licenças do Microsoft 365 criem agentes clássicos, desative o plano de serviço &quot;Power Virtual Agents for Office 365&quot; na licença.</li>
+</ul>
+</section>
+
+<section id="tarifas">
+<h2><span class="n">3</span>Tarifas (Copilot Credits)</h2>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management">learn.microsoft.com/en-us/microsoft-copilot-studio/requirements-messages-management</a> <span class="src okc">doc oficial</span></p>
+<p class="lead">Cada interação pode usar vários recursos ao mesmo tempo. Exemplo da Microsoft: uma resposta com tenant graph grounding usa 12 créditos (10 do grounding e 2 da resposta generativa).</p>
+<div class="tw"><table><tr><th>Recurso do agente</th><th>Tarifa</th><th>Usuário com licença do M365 Copilot</th></tr>
+<tr><td>Resposta clássica</td><td>1 crédito</td><td>Sem cobrança</td></tr>
+<tr><td>Resposta generativa</td><td>2 créditos</td><td>Sem cobrança</td></tr>
+<tr><td>Ação do agente (inclui Computer-Using Agents)</td><td>5 créditos</td><td>Sem cobrança</td></tr>
+<tr><td>Tenant graph grounding</td><td>10 créditos</td><td>Sem cobrança</td></tr>
+<tr><td>Agent flow, a cada 100 ações</td><td>13 créditos</td><td>Sem cobrança</td></tr>
+<tr><td>Ferramentas de IA básicas</td><td>1 crédito a cada 10 respostas (0,1 por 1.000 tokens)</td><td>Sem cobrança</td></tr>
+<tr><td>Ferramentas de IA padrão</td><td>15 créditos a cada 10 respostas (1,5 por 1.000 tokens)</td><td>Sem cobrança</td></tr>
+<tr><td>Ferramentas de IA premium (modelos de raciocínio)</td><td>10 créditos por 1.000 tokens</td><td>Sem cobrança</td></tr>
+<tr><td>Processamento de conteúdo</td><td>8 créditos por página</td><td>Sem cobrança</td></tr>
+</table></div>
+<div class="tw"><table><tr><th>Voz</th><th>Tarifa por minuto</th></tr>
+<tr><td>Voz clássica</td><td>10 créditos</td></tr>
+<tr><td>GenAI Voice</td><td>35 créditos</td></tr>
+<tr><td>Premium GenAI Voice</td><td>75 créditos</td></tr>
+</table></div>
+<ul>
+<li>A isenção para usuários com licença do Microsoft 365 Copilot vale para uso interno (business to employee) com a identidade do usuário licenciado. Agentes que rodam sozinhos, por gatilho de evento ou flow, consomem créditos normalmente.</li>
+<li>Computer-Using Agents não estão incluídos na licença do Microsoft 365 Copilot.</li>
+<li>Com modelo de raciocínio, a cobrança soma a tarifa do recurso e a tarifa premium por tokens; uma resposta pode ter milhares de tokens.</li>
+<li>Cada disparo de gatilho de agent flow conta como uma ação, inclusive avaliações de gatilho que não iniciam execução.</li>
+<li>Bloqueio por excedente: ao passar de 125% da capacidade pré-paga, os agentes do ambiente sem pay-as-you-go param de responder. Usuários com licença do Microsoft 365 Copilot podem não ser bloqueados.</li>
+<li>Modelos próprios (bring your own model), como os do Azure Foundry, são cobrados à parte.</li>
+</ul>
+<div class="refs"><b>Referências</b><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html">Gestão de custos (API)</a><a href="03_playbooks.html#pb-g3">Playbook G3</a></div>
+</section>
+
+<section id="licenciamento">
+<h2><span class="n">4</span>Licenciamento do Copilot Studio: pontos que geram dúvida</h2>
+<p class="lead">Fonte: <a href="https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/bade/documents/products-and-services/en-us/ai/MicrosoftCopilotStudioLicensingGuide.pdf">Microsoft Copilot Studio Licensing Guide (PDF)</a> <span class="src okc">doc oficial</span> Edição de dezembro de 2026. Preços em dólar, sujeitos a mudança; o guia não substitui os termos de produto da Microsoft.</p>
+<h3>Quem paga o quê</h3>
+<dl class="faq">
+<dt>Criar agente consome créditos?</dt><dd>Sim, quando o criador usa recursos com IA: criação em linguagem natural, avaliação e pré-visualização. Configuração manual, sem IA, não consome. No harness Microsoft Copilot, o consumo acontece na criação e na execução. <span class="src">p. 4, 7</span></dd>
+<dt>Funcionário com licença do Microsoft Copilot paga para usar o agente?</dt><dd>O uso interno (business to employee) está incluído quando o agente opera com a identidade autenticada do usuário licenciado. No harness Standard, valem limites de uso justo nos canais da Microsoft; nos outros harnesses, o uso consome créditos. <span class="src">p. 7</span></dd>
+<dt>As APIs do Work IQ estão incluídas na licença do Microsoft Copilot?</dt><dd>Não. O uso das APIs do Work IQ por agentes consome créditos à parte. <span class="src">p. 7, 22</span></dd>
+<dt>Como agentes de voz são cobrados?</dt><dd>Pela duração total da chamada, contada ao segundo, conforme a orquestração de voz configurada. <span class="src">p. 7</span></dd>
+<dt>Apps criados no Copilot Studio são cobrados?</dt><dd>Sim. Hospedagem, execução e gestão no Copilot Managed Runtime são cobradas em créditos, medidas por chamadas de API. Usuários com Power Apps Premium executam os apps dentro dos limites de requisição do Power Apps Premium; o que passar disso vira crédito. <span class="src">p. 8</span></dd>
+<dt>Ferramentas de aplicações de negócio e MCP consomem créditos?</dt><dd>Sim, por cobrança por uso. Além disso, é preciso ter as licenças de Dynamics 365 ou Power Platform que dão acesso aos dados. <span class="src">p. 10</span></dd>
+<dt>Usuários externos precisam de licença?</dt><dd>Sim, precisam de licença adequada para acessar serviços e dados da Power Platform. Multiplexação (pools, contas compartilhadas) não reduz o número de licenças necessárias. <span class="src">p. 18</span></dd>
+</dl>
+<h3>Formas de comprar créditos</h3>
+<div class="tw"><table><tr><th>Opção</th><th>Como funciona</th><th>Quem cria agentes</th><th>Página</th></tr>
+<tr><td>Pay-as-you-go</td><td>US$ 0,01 por crédito, cobrado no fim do mês, sem compromisso. Abate do MACC do Azure; não é elegível ao Azure Prepayment.</td><td>Papel Copilot Studio Author (gratuito), via grupo de segurança no PPAC</td><td><span class="src">p. 14</span></td></tr>
+<tr><td>AI Flex Plan</td><td>Compromisso em dinheiro de 1 ou 3 anos, que também cobre Foundry, GitHub AI e Security Copilot. Pelo contrato MCA-E.</td><td>Não informado no guia</td><td><span class="src">p. 15</span></td></tr>
+<tr><td>Copilot Credit Pre-Purchase Plan (P3)</td><td>Pagamento antecipado anual, de 300 mil a 300 milhões de créditos, com desconto de 5% a 20%. Créditos não usados expiram no fim do ano. Os descontos por faixa deixam de valer em 01/01/2027.</td><td>Papel Copilot Studio Author</td><td><span class="src">p. 15, 16</span></td></tr>
+<tr><td>Microsoft Agent Pre-Purchase Plan (P3)</td><td>Pagamento antecipado anual em Agent Commit Units, que cobrem Copilot Studio e Foundry. 1 ACU = US$ 1 = 100 créditos. Faixas de 20 mil, 100 mil e 500 mil ACUs, com 5%, 10% e 15% de desconto.</td><td>Papel Copilot Studio Author</td><td><span class="src">p. 16, 17</span></td></tr>
+<tr><td>Pacote de capacidade (licença Copilot Studio)</td><td>US$ 200 por pacote por mês, cobrado anualmente, com 25.000 créditos por mês. Sobe para US$ 250 em 01/01/2027. Créditos não usados não passam para o mês seguinte.</td><td>Copilot Studio User License (gratuita) para cada criador</td><td><span class="src">p. 17</span></td></tr>
+</table></div>
+<ul>
+<li>O guia recomenda ligar o pay-as-you-go junto com os pacotes, para não interromper o serviço: ele só é usado depois que os pacotes acabam.</li>
+<li>A capacidade comprada é aplicada por mês. Uso acima do comprado leva a bloqueio técnico, incluindo negação de serviço.</li>
+</ul>
+<h3>Dataverse, ambientes gerenciados e governança</h3>
+<dl class="faq">
+<dt>Quanto de Dataverse vem incluído?</dt><dd>Por tenant: 15 GB de banco, 20 GB de arquivos e 2 GB de log. Só a primeira assinatura (Copilot Studio, Power Apps, Power Automate, Power Pages ou Dynamics 365) dá essa cota; assinaturas adicionais não somam. <span class="src">p. 9</span></dd>
+<dt>Quanto custa Dataverse a mais?</dt><dd>Por assinatura: US$ 40 por GB de banco, US$ 2 por GB de arquivo e US$ 10 por GB de log, por mês. Em pay-as-you-go, por ambiente, acima de 1 GB de banco e 1 GB de arquivo: US$ 48, US$ 2,40 e US$ 12 por GB por mês. Os add-ons não valem para Dataverse for Teams. <span class="src">p. 10</span></dd>
+<dt>O que muda ao ativar Managed Environments?</dt><dd>Todo uso ativo no ambiente passa a exigir licença avulsa ou medidor pay-as-you-go. Os direitos de uso que vêm com Microsoft 365 ou Dynamics 365 não bastam. <span class="src">p. 11</span></dd>
+<dt>Onde vejo o consumo do tenant?</dt><dd>No Power Platform admin center, em Billing › License › Copilot Studio › Summary, segundo o guia. O FAQ do Copilot Studio cita Licensing › Products › Summary; os nomes de menu podem ter mudado. <span class="src">p. 12</span></dd>
+<dt>Como limitar quem publica ou compartilha agentes?</dt><dd>O compartilhamento é limitado como controle de Managed Environments no PPAC. A publicação de agentes com IA generativa pode ser desligada para o tenant no PPAC. <span class="src">p. 12</span></dd>
+</dl>
+<h3>Nomes que mudaram</h3>
+<ul>
+<li>&quot;Mensagens&quot; do Copilot Studio passaram a se chamar Copilot Credits (setembro de 2025).</li>
+<li>Agent flows passaram a se chamar workflows (junho de 2026).</li>
+<li>Microsoft 365 Copilot passou a se chamar Microsoft Copilot (agosto de 2026).</li>
+<li>O harness GitHub Copilot passou a se chamar harness Microsoft Copilot (novembro de 2026).</li>
+</ul>
+</section>
+
+<section id="releases">
+<h2><span class="n">5</span>Novas releases</h2>
+<p class="lead">Fonte: <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/release-notes?tabs=all">learn.microsoft.com/en-us/microsoft-365/copilot/release-notes</a> <span class="src okc">doc oficial</span></p>
+<p class="lead">Itens das duas últimas publicações da Microsoft (01/12/2026 e 17/11/2026) que tocam governança, agentes, conectores ou custo. Itens só de interface ou de outros produtos ficaram de fora.</p>
+<div class="note info">O resumo é uma tradução condensada do texto da Microsoft. A coluna de impacto é uma análise gerada para este manual, não um texto da Microsoft: confira antes de agir.</div>
+<div class="tw"><table><tr><th>Data</th><th>Produto</th><th>Novidade</th><th>Resumo</th><th>Impacto para governança</th></tr>
+<tr><td>01/12/2026</td><td>Microsoft 365 Copilot</td><td>Federated Copilot connectors support write, update, and delete actions</td><td>Conectores federados passam a criar, alterar e excluir conteúdo em serviços de terceiros pelo Copilot Chat, com a conta do usuário e confirmação a cada ação.</td><td>Alta: o Copilot deixa de só ler e passa a gravar em sistemas externos. Revisar quais conectores federados estão ligados; o administrador pode desativá-los no Microsoft 365 admin center. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>01/12/2026</td><td>Microsoft 365 Copilot</td><td>Use Copilot Cowork to orchestrate service work</td><td>Plugin de Customer Service no Copilot Cowork para priorizar casos e redigir respostas, depois que o administrador habilita.</td><td>Média: novo plugin que depende de habilitação do administrador. Decidir se e para quem liberar. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>01/12/2026</td><td>Microsoft 365 Copilot</td><td>Planner: Planner Agent chat in Basic Plans</td><td>Chat com agente dentro dos planos básicos do Planner.</td><td>Baixa: recurso de produtividade; acompanhar adoção. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>01/12/2026</td><td>Copilot Studio</td><td>Invoke agents as workflow steps with the agent node</td><td>Nó de agente que raciocina, chama ferramentas e devolve resposta como um passo do workflow.</td><td>Média: workflows passam a acionar agentes; acompanhar o consumo de créditos e quem cria esses workflows. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>01/12/2026</td><td>Teams</td><td>Refreshed Copilot experience in Teams</td><td>Copilot no Teams com novo desenho centrado no chat.</td><td>Baixa: mudança de interface; avisar os usuários. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>17/11/2026</td><td>Microsoft 365 Copilot extensibility</td><td>Access custom engine agents directly in Outlook</td><td>Agentes de custom engine disponíveis dentro do Outlook.</td><td>Média: novo canal para agentes; conferir quais agentes ficam visíveis no Outlook. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>17/11/2026</td><td>Microsoft 365 Copilot extensibility</td><td>Connect Tableau data to Copilot</td><td>Conector do Copilot para o Tableau.</td><td>Média: nova fonte de dados; avaliar antes de habilitar. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>17/11/2026</td><td>Microsoft 365 Copilot extensibility</td><td>Support for refining query filters for the Confluence Cloud Copilot connector</td><td>O administrador pode incluir ou excluir espaços do Confluence indexados pelo conector.</td><td>Média: permite reduzir o que o Copilot indexa; revisar o escopo do conector. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>17/11/2026</td><td>Microsoft 365 admin center</td><td>Share custom organizational attributes with Microsoft 365 people experiences</td><td>Atributos organizacionais personalizados podem ser compartilhados com a base de pessoas do Microsoft 365.</td><td>Média: dados de pessoas passam a alimentar experiências do Copilot; revisar quais atributos compartilhar. <span class="src v5">análise gerada</span></td></tr>
+<tr><td>17/11/2026</td><td>Teams</td><td>Ability for IT admins to customize the user notification messages for recording and transcription in calls</td><td>O administrador pode personalizar parte do aviso de gravação e transcrição em chamadas.</td><td>Baixa: ajuste de conformidade. <span class="src v5">análise gerada</span></td></tr>
+</table></div>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Limites, custos e releases</footer>
+<script src="monitor/status.js"></script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

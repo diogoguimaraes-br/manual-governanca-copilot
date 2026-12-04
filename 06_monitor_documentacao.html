@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Monitor de documentação</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero">
+<span class="eyebrow">Acompanhamento</span>
+<h1>Monitor de documentação</h1>
+<p>Acompanha as páginas oficiais da Microsoft usadas neste manual, mostra a última atualização de cada uma, sinaliza o que mudou e guarda o histórico.</p>
+</header>
+<main>
+
+<section id="resumo">
+<h2><span class="n">1</span>Resumo</h2>
+<div class="statgrid" id="stats"></div>
+<p class="lead" id="gen" style="margin-top:14px"></p>
+</section>
+
+<section id="fontes">
+<h2><span class="n">3</span>Fontes monitoradas</h2>
+<div class="filters"><input id="q" type="search" placeholder="Buscar por título, produto ou id"><select id="st"></select></div>
+<div class="tw"><table><thead><tr><th>Página oficial</th><th>Produto</th><th>Atualizada em</th><th>Verificada em</th><th>Status</th><th>Usada em</th></tr></thead><tbody id="rows"></tbody></table></div>
+</section>
+
+<section id="historico">
+<h2><span class="n">4</span>Histórico</h2>
+<ul class="hist" id="hist"></ul>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Monitor de documentação</footer>
+<script src="monitor/status.js"></script>
+<script>
+(function () {
+  var L = {"ok":"Verificada","changed":"Mudou: revisar","error":"Falha na leitura","unknown":"Sem leitura","baseline":"Linha de base","reviewed":"Revisada","changed_ev":"Mudou","error_ev":"Erro","all":"Todos os status","none":"Nenhuma leitura ainda.","nohist":"Sem eventos registrados.","nodata":"Os dados do monitor não foram encontrados (monitor/status.js).","lines":"linhas"};
+  var M = window.MANUAL_MONITOR;
+  var stats = document.getElementById('stats'), rows = document.getElementById('rows'), hist = document.getElementById('hist');
+  var q = document.getElementById('q'), st = document.getElementById('st');
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function day(s) { return s ? String(s).slice(0, 10) : ''; }
+  if (!M) { document.getElementById('resumo').appendChild(el('p', 'note', L.nodata)); return; }
+  var ids = Object.keys(M.sources);
+  var cnt = { ok: 0, changed: 0, error: 0, unknown: 0 };
+  ids.forEach(function (id) { cnt[M.sources[id].status] = (cnt[M.sources[id].status] || 0) + 1; });
+  [[ids.length, "Páginas monitoradas"], [cnt.ok, L.ok], [cnt.changed, L.changed], [cnt.error, L.error]].forEach(function (c) {
+    var d = el('div', 'card'); d.appendChild(el('b', '', c[0])); d.appendChild(el('span', 'd', c[1])); stats.appendChild(d);
+  });
+  document.getElementById('gen').appendChild(el('span', '', "Última verificação:" + ' ' + (M.generated_at || '').replace('T', ' ').replace('Z', ' UTC')));
+  [['all', L.all], ['ok', L.ok], ['changed', L.changed], ['error', L.error]].forEach(function (o) { var op = el('option', '', o[1]); op.value = o[0]; st.appendChild(op); });
+  function render() {
+    rows.textContent = '';
+    var needle = q.value.toLowerCase(), f = st.value, shown = 0;
+    ids.sort(function (a, b) { var o = { changed: 0, error: 1, ok: 2, unknown: 3 }; return (o[M.sources[a].status] - o[M.sources[b].status]) || a.localeCompare(b); });
+    ids.forEach(function (id) {
+      var s = M.sources[id];
+      if (f !== 'all' && s.status !== f) return;
+      if (needle && (id + ' ' + (s.title || '') + ' ' + (s.product || '')).toLowerCase().indexOf(needle) < 0) return;
+      var tr = document.createElement('tr');
+      var td = el('td'); var a = el('a', '', (s.title || id).replace(/ \| Microsoft Learn$/, '')); a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; td.appendChild(a); tr.appendChild(td);
+      tr.appendChild(el('td', '', s.product || ''));
+      tr.appendChild(el('td', 'mono', day(s.latest && s.latest.ms_date)));
+      tr.appendChild(el('td', 'mono', day(s.checked_at)));
+      var ts = el('td'); ts.appendChild(el('span', 'src mon ' + (s.status === 'unknown' ? '' : s.status), L[s.status] || s.status)); tr.appendChild(ts);
+      var tu = el('td');
+      (s.used_in || []).forEach(function (u) { var l = el('a', '', u.page.replace(/^0(\d)_.*/, 'P$1').replace(/^Copilot_Cost.*/, 'Custos') + '#' + u.anchor); l.href = u.page + '#' + u.anchor; l.style.marginRight = '8px'; tu.appendChild(l); });
+      tr.appendChild(tu); rows.appendChild(tr); shown++;
+    });
+    if (!shown) { var tr = document.createElement('tr'); var td = el('td', 'nd', L.none); td.colSpan = 6; tr.appendChild(td); rows.appendChild(tr); }
+  }
+  q.oninput = render; st.onchange = render; render();
+  var h = (M.history || []).slice().reverse();
+  if (!h.length) hist.appendChild(el('li', 'nd', L.nohist));
+  h.slice(0, 100).forEach(function (e) {
+    var li = el('li'); li.appendChild(el('time', '', day(e.at)));
+    var key = e.event === 'changed' ? 'changed_ev' : e.event === 'error' ? 'error_ev' : e.event;
+    li.appendChild(el('span', 'src mon ' + (e.event === 'changed' ? 'changed' : e.event === 'error' ? 'error' : 'ok'), L[key] || e.event));
+    var s = M.sources[e.id]; var a = el('a', '', s ? (s.title || e.id).replace(/ \| Microsoft Learn$/, '') : e.id); if (s) { a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; } li.appendChild(a);
+    if (e.event === 'changed') li.appendChild(el('span', 'mono', day(e.from && e.from.ms_date) + ' → ' + day(e.to && e.to.ms_date) + ' (+' + (e.diff ? e.diff.added : 0) + ' −' + (e.diff ? e.diff.removed : 0) + ')'));
+    if (e.event === 'error') li.appendChild(el('span', 'mono', e.message));
+    hist.appendChild(li);
+  });
+})();
+</script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

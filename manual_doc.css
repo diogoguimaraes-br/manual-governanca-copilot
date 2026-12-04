@@ -1,0 +1,54 @@
+/* Aplica o template do Manual ao catálogo de custos (mantém o HTML original; só troca o visual) */
+:root{--blue:var(--pri);--blue2:var(--ink);--cyan:var(--pri);--green:var(--ok);--amber:var(--warn);--red:#b4402f;--purple:var(--info);--muted:var(--mut);--panel:var(--surface);--codeInk:var(--code-ink)}
+:root[data-theme="dark"],:root:not([data-theme="light"]){--red:#b4402f}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--red:#e0897b}}
+:root[data-theme="dark"]{--red:#e0897b}
+body.doc{font:16px/1.65 var(--sans);background:var(--bg);color:var(--ink)}
+.doc .langs{display:none}
+.doc>nav:not(.pager){display:none}
+.doc .content .wrap{max-width:none;padding:0}
+.doc main{max-width:1180px}
+.doc .hero{background:transparent;color:var(--ink);padding:64px 48px 22px;max-width:1180px}
+.doc .hero .wrap{padding:0}
+.doc .hero h1{font:500 2.7rem/1.12 var(--serif);letter-spacing:-.015em;max-width:900px;margin:10px 0 14px;color:var(--ink)}
+.doc .eyebrow{color:var(--pri2);background:var(--pri-soft);display:inline-block;padding:4px 12px;border-radius:999px;font-size:.72rem;letter-spacing:.09em;font-weight:600}
+.doc .hero p{color:var(--mut);font-size:1.08rem;max-width:760px}
+.doc .hero .pill,.doc .pill{background:var(--surface);color:var(--mut);border:1px solid var(--line);font-weight:500}
+.doc section{padding:0;margin:0 0 44px}
+.doc h2{font:500 1.65rem/1.25 var(--serif);letter-spacing:-.015em;margin:0 0 8px}
+.doc h3{font-size:1.02rem;font-weight:650}
+.doc .card,.doc .step,.doc .timeline .phase,.doc .decision>div,.doc .fact,.doc .variant,.doc .param-table-wrap,.doc .perm,.doc .no-body{background:var(--surface);border-color:var(--line);box-shadow:none}
+.doc .kpis{margin-top:0}
+.doc .kpi b{color:var(--pri2);font:500 2rem var(--serif)}
+.doc .notice,.doc .param-notes{background:var(--warn-soft);border-left:3px solid var(--warn);color:var(--ink)}
+.doc .notice strong{color:var(--warn)}
+.doc .catalog-note{background:var(--info-soft);border-left:3px solid var(--info)}
+.doc .toolbar{top:0;background:var(--surface);box-shadow:none}
+.doc .toolbar input,.doc .toolbar select{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.doc .counter{color:var(--pri2)}
+.doc .endpoint-body{background:var(--surface2)}
+.doc .step:not(:last-child):after{color:var(--pri)}
+.doc .step{background:var(--surface)}.doc .step b,.doc .decision b,.doc .param-section h4,.doc .variant h5{color:var(--ink)}
+.doc .method{background:var(--surface2);color:var(--mut)}
+.doc .GET{background:var(--ok-soft);color:var(--ok)}.doc .POST{background:var(--pri-soft);color:var(--pri2)}
+.doc .PATCH{background:var(--warn-soft);color:var(--warn)}.doc .DELETE{background:rgba(180,64,47,.12);color:var(--red)}
+.doc .tag{background:var(--surface2);color:var(--mut)}
+.doc .tag.FinOps{background:var(--ok-soft);color:var(--ok)}.doc .tag.Governança{background:var(--info-soft);color:var(--info)}.doc .tag.Adoção{background:var(--pri-soft);color:var(--pri2)}
+.doc .question{color:var(--mut)}
+.doc pre{background:var(--code);color:var(--code-ink);border:1px solid var(--line)}
+.doc .code pre{border:0}
+.doc .copy,.doc .copy-body{background:var(--surface);color:var(--mut);border:1px solid var(--line)}
+.doc .copy-body[disabled]{background:var(--surface2);color:var(--mut)}
+.doc .perm th,.doc .mini th,.doc .param-table th{background:var(--surface2);color:var(--mut)}
+.doc .perm,.doc .perm td,.doc .param-table{background:var(--surface)}
+.doc .formula,.doc .api-family .base,.doc .badge,.doc .where-label,.doc .callout code{background:var(--surface2);color:var(--ink);border:1px solid var(--line)}
+.doc .badge.preview{background:var(--warn-soft);color:var(--warn)}.doc .badge.danger{background:rgba(180,64,47,.12);color:var(--red)}.doc .badge.ok{background:var(--ok-soft);color:var(--ok)}
+.doc .formula{border-left:3px solid var(--pri)}
+.doc .api-family:before{background:var(--pri);height:3px}.doc .api-family.power:before{background:var(--info)}
+.doc .timeline .n{background:var(--pri);color:#fff}
+.doc .status.running{border-top-color:var(--warn)}.doc .status.success{border-top-color:var(--ok)}.doc .status.failed{border-top-color:var(--red)}
+.doc .req-yes{color:var(--red)}.doc .req-no{color:var(--ok)}
+.doc .footer{color:var(--mut);padding:10px 48px 40px}
+.doc .anchor-offset{scroll-margin-top:24px}
+.doc .endpoint-body .param-section{background:transparent}
+@media(max-width:900px){.doc .hero{padding:60px 20px 18px}.doc .hero h1{font-size:2rem}.doc .footer{padding:10px 20px 40px}}

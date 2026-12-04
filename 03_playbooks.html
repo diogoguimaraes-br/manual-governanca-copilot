@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Playbooks</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero">
+<span class="eyebrow">Guia 3 de 3</span>
+<h1>Playbooks</h1>
+<p>Os playbooks básicos dos pilares de adoção e governança, para quem está começando. Cada passo aponta para a chamada que o sustenta.</p>
+</header>
+<main>
+
+<section id="como-usar">
+<h2><span class="n">1</span>Como usar</h2>
+<p class="lead">Cada playbook tem objetivo, passos, o que medir, cuidados e as chamadas usadas. As chamadas abrem a referência técnica com parâmetros e resultado esperado.</p>
+<div class="note info">Cada passo leva uma etiqueta de origem. doc custos: catálogo de gestão de custos. saída real: confirmado em saída real. proposta: sugestão, sem evidência de implantação.</div>
+<div class="refs"><b>Referências</b><a href="04_chamadas_e_schemas.html">Chamadas e schemas</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html">Gestão de custos (API)</a><a href="02_governanca.html">Governança</a><a href="01_adocao.html">Adoção</a></div>
+</section>
+
+<section id="adocao">
+<h2><span class="n">2</span>Pilar Adoção</h2>
+<p class="lead">Quem tem acesso, quem usa e o que é usado.</p>
+<div class="pbgrid">
+<article class="pb" id="pb-a1"><span class="pill">Adoção · básico</span><h3>A1 · Licenças e atividade do M365 Copilot</h3><p class="obj">Saber quem tem licença e quem está sem atividade.</p><ol><li>Obter o skuId do Copilot em subscribedSkus.</li><li>Listar os usuários licenciados, com conta habilitada, cargo e departamento.</li><li>Pedir o relatório de uso (período de 180 dias por padrão). Em JSON, a rota beta /copilot/reports devolve, por usuário, a última atividade por produto e, no período, dias ativos e prompts enviados.</li><li>Cruzar usuários licenciados com a data da última atividade por produto.</li><li>Listar os licenciados sem atividade na janela do relatório.</li></ol><div class="meta"><div><b>Medir</b><ul><li>Licenças sem atividade</li><li>Última atividade por produto</li></ul></div><div><b>Cuidados</b><ul><li>O relatório traz datas, não volume de interações.</li><li>Sem data no relatório não prova que a pessoa nunca usou.</li><li>Permissões de aplicação: User.Read.All e Reports.Read.All.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="04_chamadas_e_schemas.html#graph-users"><span class="m get">GET</span>Graph · usuários</a><a href="04_chamadas_e_schemas.html#graph-usage"><span class="m get">GET</span>Graph · uso</a><a href="04_chamadas_e_schemas.html#auth">Auth</a></div></article>
+<article class="pb" id="pb-a2"><span class="pill">Adoção · básico</span><h3>A2 · Adoção de agentes: último uso e publicação</h3><p class="obj">Separar agentes com uso recente dos parados, e publicados dos não publicados.</p><ol><li>Inventariar os agentes. A chave é agente + ambiente.</li><li>Trazer a data do último uso e o último recurso utilizado do CoE Starter Kit.</li><li>Classificar por dias desde o último uso: 0–30, 31–90 e mais de 90.</li><li>Contar publicados × não publicados.</li><li>Tratar agente sem data de último uso como &quot;sem informação&quot;, não como &quot;sem uso&quot;.</li></ol><div class="meta"><div><b>Medir</b><ul><li>Dias desde o último uso</li><li>Agentes há mais de 90 dias sem uso</li><li>Publicados × não publicados</li></ul></div><div><b>Cuidados</b><ul><li>Excluir da análise os agentes internos da Microsoft.</li><li>Versão da Web API do Dataverse (v9.1 × v9.2) ainda não confirmada.</li><li>Configurar um recurso não prova que ele é usado.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="04_chamadas_e_schemas.html#inventario"><span class="m post">POST</span>Inventário</a><a href="04_chamadas_e_schemas.html#q1"><span class="m get">KQL</span>Q1 · agentes</a><a href="04_chamadas_e_schemas.html#coe-starterkit"><span class="m get">GET</span>Starter Kit</a></div></article>
+<article class="pb" id="pb-a3"><span class="pill">Adoção · básico</span><h3>A3 · Consumo com contexto</h3><p class="obj">Usar o consumo de créditos como sinal observável de adoção, por usuário, grupo e serviço.</p><ol><li>Definir &quot;ativo&quot; como consumo maior que zero no período coletado. <span class="src">doc custos</span></li><li>Agregar o histórico diário para obter WAU e MAU operacionais. <span class="src">doc custos</span></li><li>Usar grupo e serviço para segmentar unidade e experiência. <span class="src">doc custos</span></li><li>Investigar outliers no detalhe por usuário, por serviço e por sessão. <span class="src">doc custos</span></li><li>Enriquecer com licenças, área, caso de uso e resultado, que ficam fora desta API. <span class="src">doc custos</span></li></ol><div class="meta"><div><b>Medir</b><ul><li>Usuários e grupos com consumo</li><li>Distribuição por experiência de IA</li></ul></div><div><b>Cuidados</b><ul><li>Adoção aqui é consumo ou atividade observável, não ROI nem satisfação.</li><li>A API diária não aceita intervalo de vários dias: faça coleta diária e guarde o histórico.</li><li>Está em preview, sem suporte para produção segundo a documentação.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#catalogo"><span class="m get">GET</span>Catálogo de 39 chamadas</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#usage-reports"><span class="m get">GET</span>Consumo por agente</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#limites-preview">Preview</a></div></article>
+</div>
+</section>
+
+<section id="governanca">
+<h2><span class="n">3</span>Pilar Governança</h2>
+<p class="lead">O que existe, quem responde, o que está em risco e quanto custa.</p>
+<div class="pbgrid">
+<article class="pb" id="pb-g1"><span class="pill">Governança · básico</span><h3>G1 · Inventário e responsabilidade</h3><p class="obj">Saber que agentes existem, em que ambiente estão e quem responde por cada um.</p><ol><li>Listar todos os agentes e contar por ambiente. <span class="src okc">saída real</span></li><li>Ler o dono em ownerId. O campo owner veio vazio na consulta Q1. <span class="src okc">saída real</span></li><li>Enriquecer com o CoE (admin_pvas): responsável, órfão, justificativa e impacto.</li><li>Conferir o nome do ambiente no join: agentes sem par no join aparecem sem nome de ambiente (consulta Q3). <span class="src okc">saída real</span></li><li>Revisar compartilhamento: quem pode editar (sharedWithEditors) e quem pode ver (sharedWithViewers). <span class="src okc">saída real</span></li></ol><div class="meta"><div><b>Medir</b><ul><li>Agentes por ambiente</li><li>Órfãos e sem dono</li><li>Criadores concentrados</li><li>Compartilhamento amplo</li></ul></div><div><b>Cuidados</b><ul><li>Justificativa e impacto são declarados, não comprovados.</li><li>Departamento e cargo são do responsável, não da área beneficiada.</li><li>A cobertura é limitada ao que a conta consegue acessar.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="04_chamadas_e_schemas.html#rg-validada"><span class="m get">KQL</span>Consulta validada</a><a href="04_chamadas_e_schemas.html#q2"><span class="m get">KQL</span>Q2 · por ambiente</a><a href="04_chamadas_e_schemas.html#q3"><span class="m get">KQL</span>Q3 · ambientes</a><a href="04_chamadas_e_schemas.html#coe-pvas"><span class="m get">GET</span>admin_pvas</a></div></article>
+<article class="pb" id="pb-g2"><span class="pill">Governança · básico</span><h3>G2 · Risco e quarentena</h3><p class="obj">Encontrar agentes com configuração de risco e saber como colocá-los em quarentena.</p><ol><li>Ler no inventário os campos de risco: isQuarantined, authentication, isWebSearchEnabledForKnowledge, channels, powerPlatformConnectors e entraAgentId. <span class="src okc">saída real</span></li><li>Identificar agentes do GitHub Copilot pela consulta Q5. Ainda sem resultado de referência. <span class="src okc">saída real</span></li><li>Consultar o status de quarentena do agente pela API.</li><li>Aplicar ou liberar a quarentena com token de usuário e papel de administrador.</li><li>Registrar quem aplicou, quando e por quê, num histórico próprio. <span class="src v5">proposta</span></li></ol><div class="meta"><div><b>Medir</b><ul><li>Agentes em quarentena</li><li>Web search habilitado</li><li>Cobertura de Entra Agent ID</li></ul></div><div><b>Cuidados</b><ul><li>Em quarentena o agente não pode ser usado em outros canais, mas o criador ainda pode testá-lo.</li><li>Agentes clássicos não são suportados: a chamada retorna 405.</li><li>A versão da API (1 × 2024-10-01) ainda precisa ser validada no tenant.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="04_chamadas_e_schemas.html#rg-validada"><span class="m get">KQL</span>Campos de properties</a><a href="04_chamadas_e_schemas.html#q5"><span class="m get">KQL</span>Q5 · GitHub Copilot</a><a href="04_chamadas_e_schemas.html#quarentena"><span class="m get">GET</span>Quarentena</a></div></article>
+<article class="pb" id="pb-g3"><span class="pill">Governança · básico</span><h3>G3 · Créditos: limite, alocação e política</h3><p class="obj">Controlar o consumo de créditos por ambiente e por agente antes de ele virar surpresa.</p><ol><li>Ler a capacidade disponível para alocar.</li><li>Conferir em cada ambiente o que está alocado, se o alerta está ligado e com qual percentual, e se o TenantPool está ligado. <span class="src okc">doc oficial</span></li><li>Alocar créditos por ambiente. Em ambientes não críticos, desligar o TenantPool.</li><li>Definir o limite mensal por agente.</li><li>Decidir pela utilização: abaixo de 80% só observar; de 80% a 99% alertar dono e administrador; a partir de 100% verificar exceção e aplicar a política de forma idempotente. <span class="src">doc custos</span></li><li>Conferir a conformidade das políticas: inventariar, comparar com uma política-alvo versionada, gerar dry run, ler o ETag antes de corrigir e tratar 412 com nova leitura. <span class="src">doc custos</span></li></ol><div class="meta"><div><b>Medir</b><ul><li>Créditos consumidos e saldo</li><li>Ambientes com TenantPool ligado e sem alerta</li><li>Utilização por agente (cobrado ÷ cota efetiva)</li><li>Excedente não faturado</li></ul></div><div><b>Cuidados</b><ul><li>TenantPool ligado deixa o ambiente consumir a capacidade do tenant além da cota: risco de custo. Desligado, o ambiente para no limite: risco de indisponibilidade.</li><li>Limites não têm efeito instantâneo: use margem de segurança.</li><li>Agent flows têm enforcement separado do limite do agente.</li><li>Volumes do Starter Kit não são valores monetários.</li><li>Regra de grupo de ambientes ativa recusa a alteração com TenantPoolLockedByPolicy.</li></ul></div></div><div class="calls"><b>Chamadas</b><a href="04_chamadas_e_schemas.html#alocacao-ambiente"><span class="m get">GET</span>Alocação por ambiente</a><a href="04_chamadas_e_schemas.html#licensing"><span class="m get">GET</span>Licensing</a><a href="04_chamadas_e_schemas.html#licensing"><span class="m put">PUT</span>Alocar e limite</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#integracao-limites"><span class="m get">GET</span>Integração com limites</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#playbooks"><span class="m get">GET</span>Playbooks de custos</a></div></article>
+</div>
+</section>
+
+<section id="operacao-segura">
+<h2><span class="n">4</span>Operação segura</h2>
+<p class="lead">Vale para qualquer coleta automatizada de consumo. Origem: catálogo de gestão de custos. <span class="src">doc custos</span></p>
+<div class="safe">
+<div class="card"><span class="d">Retry exponencial para 429 e 503. Um 503 não é consumo zero.</span></div>
+<div class="card"><span class="d">Não interpretar 404 usageDataUnavailable como zero.</span></div>
+<div class="card"><span class="d">Guardar dataStatus e latestSourceDateTime quando existirem.</span></div>
+<div class="card"><span class="d">Respeitar UTC: dia concluído, mês calendário e janela bruta de até 24 horas.</span></div>
+<div class="card"><span class="d">Seguir o nextLink completo e inalterado, sem construir offsets.</span></div>
+</div>
+<div class="refs"><b>Referências</b><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#playbooks">Playbooks de negócio (custos)</a><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html#limites-preview">Limites da preview</a></div>
+</section>
+
+<section id="ordem">
+<h2><span class="n">5</span>Por onde começar <span class="src v5">proposta</span></h2>
+<p class="lead">Sugestão de ordem. Começa por visibilidade e termina em controle, na mesma lógica do roadmap de governança.</p>
+<div class="grid">
+<a class="card" href="#pb-g1" style="display:block;color:inherit"><b>1 · Inventário e responsabilidade</b><span class="d">G1</span></a>
+<a class="card" href="#pb-a2" style="display:block;color:inherit"><b>2 · Adoção de agentes</b><span class="d">A2</span></a>
+<a class="card" href="#pb-a1" style="display:block;color:inherit"><b>3 · Licenças e atividade</b><span class="d">A1</span></a>
+<a class="card" href="#pb-g2" style="display:block;color:inherit"><b>4 · Risco e quarentena</b><span class="d">G2</span></a>
+<a class="card" href="#pb-a3" style="display:block;color:inherit"><b>5 · Consumo com contexto</b><span class="d">A3</span></a>
+<a class="card" href="#pb-g3" style="display:block;color:inherit"><b>6 · Créditos: limite e política</b><span class="d">G3</span></a>
+</div>
+<div class="refs"><b>Referências</b><a href="02_governanca.html#roadmap">Roadmap de governança</a></div>
+</section>
+
+<section id="proximos">
+<h2><span class="n">6</span>Próximos playbooks</h2>
+<p class="lead">Em preparação. As chamadas já estão documentadas.</p>
+<div class="grid">
+<a class="card" href="04_chamadas_e_schemas.html#transcripts" style="color:inherit"><b>Sessões e resultado</b><span class="d">Transcrições, canal e taxa de resolução.</span></a>
+<a class="card" href="04_chamadas_e_schemas.html#purview" style="color:inherit"><b>Interações (Purview)</b><span class="d">Consulta de auditoria assíncrona.</span></a>
+<a class="card" href="04_chamadas_e_schemas.html#dv-search" style="color:inherit"><b>Armazenamento de busca</b><span class="d">Armazenamento por agente e fonte.</span></a>
+<a class="card" href="02_governanca.html#ciclo" style="color:inherit"><b>Ciclo de vida e limpeza</b><span class="d">Identificar, notificar, quarentena, arquivar, excluir.</span></a>
+</div>
+</section>
+
+<section id="referencias">
+<h2>Referências</h2>
+<div class="panel">
+<ol class="reflist">
+<li><a href="04_chamadas_e_schemas.html">04_chamadas_e_schemas.html</a> — chamadas, exemplos e resultados esperados.</li>
+<li><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html">Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html</a> — catálogo de gestão de custos, com parâmetros completos.</li>
+<li><a href="01_adocao.html">01_adocao.html</a> · <a href="02_governanca.html">02_governanca.html</a></li>
+</ol>
+</div>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Playbooks</footer>
+<script src="monitor/status.js"></script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

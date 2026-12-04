@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chamadas e Schemas</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="hero"><span class="eyebrow">Referência técnica</span><h1>Chamadas e Schemas</h1><p>Rotas, corpos, respostas esperadas e origem de cada chamada. Documento técnico. Nada aqui é inferido.</p></header>
+<main>
+
+<section id="como-ler">
+<h2>Como ler</h2>
+<ul>
+<li><span class="src okc">doc oficial</span> = página da documentação oficial da Microsoft (Microsoft Learn), lida diretamente. Mostra o que a Microsoft publica, que pode ser um exemplo genérico.</li>
+<li><span class="nd">Sem resposta documentada</span> = nenhuma fonte mostra o retorno. Não preencher por suposição.</li>
+</ul>
+<p class="note">Antes de tratar qualquer exemplo como contrato, rode uma chamada de amostra no seu tenant e grave a resposta real.</p>
+</section>
+
+<section id="resumo">
+<h2>Resumo das chamadas</h2>
+<div class="tw"><table>
+<tr><th>#</th><th>Fonte</th><th>Método</th><th>Rota</th></tr>
+<tr><td>1</td><td>Inventário Power Platform</td><td><span class="m post">POST</span></td><td><code>api.powerplatform.com/resourcequery/resources/query?api-version=2024-10-01</code></td></tr>
+<tr><td>2</td><td>CoE Starter Kit (cat_agentdetails)</td><td><span class="m get">GET</span></td><td><code>{org}/api/data/v9.1/cat_agentdetailses</code></td></tr>
+<tr><td>3</td><td>CoE admin_pvas</td><td><span class="m get">GET</span></td><td><code>{org}/api/data/v9.1/admin_pvas</code></td></tr>
+<tr><td>4</td><td>Dataverse Search – estatísticas</td><td><span class="m get">GET</span></td><td><code>{env}/api/search/v1.0/entitystatisticsreport</code></td></tr>
+<tr><td>5</td><td>Dataverse Search – componentes</td><td><span class="m get">GET</span></td><td><code>{env}/api/data/v9.2/botcomponents</code></td></tr>
+<tr><td>6</td><td>Graph – usuários M365 Copilot</td><td><span class="m get">GET</span></td><td><code>graph.microsoft.com/v1.0/users</code></td></tr>
+<tr><td>7</td><td>Graph – relatório de uso</td><td><span class="m get">GET</span></td><td><code>graph.microsoft.com/v1.0/copilot/reports/getMicrosoft365CopilotUsageUserDetail(period='D180')</code></td></tr>
+<tr><td>8</td><td>Purview – criar consulta</td><td><span class="m post">POST</span></td><td><code>graph.microsoft.com/beta/security/auditLog/queries</code></td></tr>
+<tr><td>9</td><td>Purview – status</td><td><span class="m get">GET</span></td><td><code>…/auditLog/queries/{id}</code></td></tr>
+<tr><td>10</td><td>Purview – registros</td><td><span class="m get">GET</span></td><td><code>…/auditLog/queries/{id}/records</code></td></tr>
+<tr><td>11</td><td>Dataverse – conversationtranscripts</td><td><span class="m get">GET</span></td><td><code>{org}/api/data/v9.2/conversationtranscripts</code></td></tr>
+<tr><td>12</td><td>Licensing – disponibilidade</td><td><span class="m get">GET</span></td><td><code>api.powerplatform.com/licensing/allocationsV2/availability</code></td></tr>
+<tr><td>13</td><td>Licensing – alocar ao ambiente</td><td><span class="m put">PUT</span></td><td><code>…/licensing/allocationsV2</code></td></tr>
+<tr><td>14</td><td>Licensing – limite por agente</td><td><span class="m put">PUT</span></td><td><code>…/environments/{env}/entitlements/MCSMessages/resources/{bot}/threshold</code></td></tr>
+<tr><td>15</td><td>Quarentena – status</td><td><span class="m get">GET</span></td><td><code>…/copilotstudio/environments/{env}/bots/{bot}/api/botQuarantine</code></td></tr>
+<tr><td>16</td><td>Quarentena – aplicar</td><td><span class="m post">POST</span></td><td><code>…/botQuarantine/SetAsQuarantined</code></td></tr>
+<tr><td>17</td><td>Quarentena – liberar</td><td><span class="m post">POST</span></td><td><code>…/botQuarantine/SetAsUnquarantined</code></td></tr>
+<tr><td>18</td><td>Licensing – alocação por ambiente</td><td><span class="m get">GET</span></td><td><code>api.powerplatform.com/licensing/allocationsByEnvironment</code></td><td><span class="src okc">doc oficial</span></td></tr>
+</table></div>
+</section>
+
+<section id="inventario">
+<h2>1. Inventário Power Platform</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-inventario">Governança · demo</a><a href="03_playbooks.html#pb-a2">Playbook A2</a><a href="03_playbooks.html#pb-g1">Playbook G1</a></div>
+<h3><span class="m post">POST</span>Requisição</h3>
+<pre>POST https://api.powerplatform.com/resourcequery/resources/query?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "Options": { "Top": 1000, "Skip": 0, "SkipToken": "" },
+  "TableName": "PowerPlatformResources",
+  "Clauses": [
+    { "$type": "extend", "FieldName": "joinKey", "Expression": "tolower(tostring(properties.environmentId))" },
+    { "$type": "join", "JoinKind": "leftouter",
+      "RightTable": { "TableName": "PowerPlatformResources", "Clauses": [
+          { "$type": "where", "FieldName": "type", "Operator": "==", "Values": ["'microsoft.powerplatform/environments'"] },
+          { "$type": "project", "FieldList": [
+              "joinKey = tolower(name)",
+              "environmentName = properties.displayName",
+              "environmentRegion = location",
+              "environmentType = properties.environmentType",
+              "isManagedEnvironment = properties.isManaged" ] } ] },
+      "LeftColumnName": "joinKey", "RightColumnName": "joinKey" },
+    { "$type": "where", "FieldName": "type", "Operator": "in~", "Values": ["'microsoft.copilotstudio/agents'"] },
+    { "$type": "orderby", "FieldNamesAscDesc": { "tostring(properties.createdAt)": "desc", "id": "asc" } }
+  ]
+}</pre>
+<h3>Resultado esperado</h3>
+<p> envelope: <code>totalRecords</code>, <code>count</code>, <code>skipToken</code>, <code>data[]</code>, <code>resultTruncated</code>.:</p>
+<pre>{
+  "totalRecords": 1532,
+  "count": 1000,
+  "skipToken": "eyJ...",
+  "data": [
+    { "id": "...", "name": "{botId}", "type": "microsoft.copilotstudio/agents",
+      "properties": { "displayName": "Agente Exemplo", "environmentId": "{envId}", "createdAt": "..." },
+      "environmentName": "Ambiente Produção", "environmentType": "Production", "isManagedEnvironment": true }
+  ]
+}</pre>
+<h3>Paginação</h3>
+<div class="tw"><table>
+<tr><th>Situação</th><th>Próxima requisição, bloco <code>Options</code></th></tr>
+<tr><td>Primeira página</td><td><code>{"Top":1000,"Skip":0,"SkipToken":""}</code></td></tr>
+<tr><td>Resposta traz <code>skipToken</code></td><td><code>{"Top":1000,"SkipToken":"&lt;token&gt;"}</code>, sem <code>Skip</code></td></tr>
+<tr><td>Sem <code>skipToken</code>, com registros restantes</td><td><code>{"Top":1000,"Skip":&lt;total lido&gt;,"SkipToken":""}</code></td></tr>
+</table></div>
+<p><b>Erros:</b> HTTP 429 → aguardar <code>Retry-After</code> e repetir. Timeout de 90 s por requisição. O que ocorre ao estourar o timeout: <span class="nd">não documentado</span>.</p>
+<p><b>Não documentado:</b> critério exato de parada e número de tentativas. Mapeamento de <code>properties.*</code> para as colunas snake_case de saída.</p>
+</section>
+
+<section id="rg-validada">
+<h2>1.1 Consulta validada no Azure Resource Graph Explorer</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-rg-validada">Governança · demo</a><a href="03_playbooks.html#pb-g1">Playbook G1</a><a href="03_playbooks.html#pb-g2">Playbook G2</a></div>
+<p>Consulta executada no Resource Graph Explorer com a mesma lógica do corpo do item 1. Está confirmada por saída real. <span class="src okc">validada</span></p>
+<pre>PowerPlatformResources
+| extend joinKey = tolower(tostring(properties.environmentId))
+| join kind=leftouter (
+    PowerPlatformResources
+    | where type == "microsoft.powerplatform/environments"
+    | project
+        joinKey = tolower(name),
+        environmentName = properties.displayName,
+        environmentRegion = location,
+        environmentType = properties.environmentType,
+        isManagedEnvironment = properties.isManaged
+) on joinKey
+| where type in~ ("microsoft.copilotstudio/agents")
+| order by tostring(properties.createdAt) desc, id asc</pre>
+<h3>Resultado real</h3>
+<ul>
+<li><b>{n} registros</b>.</li>
+<li><b>Colunas:</b> <code>id, name, type, tenantId, kind, location, resourceGroup, subscriptionId, managedBy, sku, plan, properties, tags, identity, zones, extendedLocation, joinKey, joinKey1, environmentName, environmentRegion, environmentType, isManagedEnvironment</code>. A coluna <code>joinKey1</code> é duplicata criada pelo join, com o mesmo valor de <code>joinKey</code>.</li>
+<li><b>Tipo:</b> todos <code>microsoft.copilotstudio/agents</code>.</li>
+<li><b>Localização:</b> todos <code>southamerica</code>.</li>
+<li><b>Ambiente:</b> todos no mesmo ambiente, <code>environmentName</code> "{environment name}", tipo <code>Default</code>, <code>isManagedEnvironment</code> FALSE. O join funcionou para todos os registros.</li>
+<li><b>Campos dentro de <code>properties</code></b> (observados na saída real, em camelCase): <code>displayName, createdAt, createdBy, createdIn, environmentId, ownerId, authentication, orchestration, model, channels, triggers, flows, isQuarantined, isManaged, isMemoryEnabled, isGithubCopilotAgent, isCLIAgent, entraAgentId, entraAgentBlueprintId, instructionsCharactersCount, isWebSearchEnabledForKnowledge, powerPlatformConnectors, capabilitiesCounts, componentsCounts, sharedWithViewers, sharedWithEditors, schemaName, titleId</code>.</li>
+</ul>
+<p class="note">Valores reais (IDs de tenant, de agente e de ambiente) foram substituídos por marcadores. </p>
+</section>
+
+<section id="rg-governanca">
+<h2>1.2 Consultas de governança no Resource Graph Explorer</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#consultas">Governança · consultas</a><a href="03_playbooks.html#pb-g1">Playbook G1</a><a href="03_playbooks.html#pb-g2">Playbook G2</a></div>
+<p>Consultas executadas pelo Resource Graph Explorer, com a saída real. Todas usam a tabela <code>PowerPlatformResources</code>.</p>
+
+<h3 id="q1">Q1. Quais agentes existem? <span class="src">validada</span></h3>
+<pre>PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| project
+    AgentName = name,
+    DisplayName = tostring(properties.displayName),
+    CreatedAt = todatetime(properties.createdAt),
+    EnvironmentId = tostring(properties.environmentId),
+    Owner = tostring(properties.ownerId)
+| order by CreatedAt desc</pre>
+<p><b>Resultado (consulta anterior):</b> {n} de {n} resultados, do mais recente ao mais antigo.</p>
+<p class="note">Na consulta anterior, a coluna Owner lia properties.owner e veio vazia em todas as linhas. A consulta agora lê properties.ownerId, o campo que aparece na saída real. Resultado da versão corrigida: ainda não fornecido.</p>
+
+<h3 id="q2">Q2. Quantos agentes por ambiente? <span class="src">validada</span></h3>
+<pre>PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| summarize Agents = count by EnvironmentId = tostring(properties.environmentId)
+| order by Agents desc</pre>
+<p><b>Resultado:</b></p>
+<div class="tw"><table>
+<tr><th>EnvironmentId</th><th>Agents</th></tr>
+<tr><td><code>default-{environment id}</code></td><td>{n}</td></tr>
+<tr><td><code>{environment id}</code></td><td>{n}</td></tr>
+</table></div>
+
+<h3 id="q3">Q3. Quais ambientes possuem mais agentes? <span class="src">validada</span></h3>
+<pre>PowerPlatformResources
+| where type =~ &quot;microsoft.copilotstudio/agents&quot;
+| extend joinKey = tolower(tostring(properties.environmentId))
+| join kind=leftouter (
+    PowerPlatformResources
+    | where type =~ &quot;microsoft.powerplatform/environments&quot;
+    | project
+        joinKey = tolower(tostring(name)),
+        EnvironmentName = tostring(properties.displayName)
+) on joinKey
+| summarize Agentes = count by EnvironmentName
+| order by Agentes desc</pre>
+<p><b>Resultado (consulta anterior):</b></p>
+<div class="tw"><table>
+<tr><th>EnvironmentName</th><th>Agentes</th></tr>
+<tr><td>{environment name}</td><td>{n}</td></tr>
+<tr><td>(vazio)</td><td>{n}</td></tr>
+</table></div>
+<p class="note">Agentes cujo ambiente não encontra par no join com ambientes aparecem com o nome vazio. A causa não foi verificada.</p>
+<p class="note info">Consulta corrigida: os agentes são filtrados antes do join e o nome do ambiente é convertido com tostring. O resultado acima é da consulta anterior; o da versão corrigida ainda não foi fornecido.</p>
+
+<h3 id="q4">Q4. Agentes que consomem arquivos no Dataverse <span class="src">sem resultado</span></h3>
+<pre>PowerPlatformResources
+| where type =~ "microsoft.copilotstudio/agents"
+| extend p = parse_json(properties)
+| extend
+    agentName = tostring(p.displayName),
+    environmentId = tostring(p.environmentId),
+    ownerId = tostring(p.ownerId),
+    createdBy = tostring(p.createdBy),
+    createdIn = tostring(p.createdIn),
+    model = tostring(p.model),
+    isCLIAgent = tobool(p.isCLIAgent),
+    createdAt = todatetime(p.createdAt),
+    lastPublishedAt = todatetime(p.lastPublishedAt),
+    files = tolong(p.componentsCounts.knowledgeByType.files),
+    dataverseSources = tolong(p.componentsCounts.knowledgeByType.dataverseSources),
+    totalKnowledge = tolong(p.componentsCounts.knowledge)
+| where files &gt; 0 or dataverseSources &gt; 0
+| where isnull(lastPublishedAt) or lastPublishedAt &lt; ago(180d)
+| where createdIn !~ "Microsoft 365 Copilot Agent Builder"
+| where isCLIAgent == false or isnull(isCLIAgent)
+| extend knowledgeType = case(
+    files &gt; 0 and dataverseSources &gt; 0, "Files + Dataverse",
+    files &gt; 0, "Files",
+    dataverseSources &gt; 0, "Dataverse",
+    "Other"
+)
+| extend publicationStatus = case(
+    isnull(lastPublishedAt), "Nunca publicado",
+    "Publicado há mais de 180 dias"
+)
+| extend daysSinceLastPublished = datetime_diff("day", now, lastPublishedAt)
+| extend publicationSort = iff(isnull(lastPublishedAt), 0, 1)
+| project
+    agentName,
+    agentId = name,
+    environmentId,
+    ownerId,
+    createdBy,
+    knowledgeType,
+    files,
+    dataverseSources,
+    totalKnowledge,
+    publicationStatus,
+    lastPublishedAt,
+    daysSinceLastPublished,
+    createdAt,
+    createdIn,
+    model,
+    publicationSort
+| order by publicationSort asc, daysSinceLastPublished desc
+| project-away publicationSort</pre>
+<p class="note">Resultado de referência ainda não disponível. Os campos <code>lastPublishedAt</code> e <code>componentsCounts.knowledgeByType</code> não apareceram nas chaves da primeira linha da saída real. Confirmar com uma execução antes de usar.</p>
+
+<h3 id="q5">Q5. Agentes do GitHub Copilot <span class="src">sem resultado</span></h3>
+<pre>PowerPlatformResources
+| where type == "microsoft.copilotstudio/agents"
+| extend properties = parse_json(properties)
+| extend
+    isCLIAgent = tobool(properties.isCLIAgent),
+    model = tostring(properties.model),
+    createdIn = tostring(properties.createdIn),
+    createdAt = todatetime(properties.createdAt),
+    createdBy = tostring(properties.createdBy),
+    ownerId = tostring(properties.ownerId),
+    isQuarantined = tobool(properties.isQuarantined),
+    lastPublishedAt = todatetime(properties.lastPublishedAt),
+    environmentId = tostring(properties.environmentId)
+| extend harness = case(
+    isCLIAgent == true, "GitHub Copilot",
+    model =~ "Microsoft 365 Copilot" or createdIn =~ "Microsoft 365 Copilot Agent Builder", "Copilot Chat",
+    "Standard")
+| where harness == "GitHub Copilot"
+| where isQuarantined == false
+| project name, isCLIAgent, harness, createdBy, ownerId, createdAt, isQuarantined, lastPublishedAt, environmentId</pre>
+<p class="note">Resultado de referência ainda não disponível. A classificação depende de <code>isCLIAgent == true</code>. Na primeira linha da saída real, <code>isCLIAgent</code> é <code>false</code>.</p>
+</section>
+
+<section id="coe-starterkit">
+<h2>2. CoE Starter Kit – cat_agentdetails</h2>
+<div class="refs"><b>Usado nos guias</b><a href="01_adocao.html#demo-starterkit">Adoção · demo</a><a href="02_governanca.html#camadas">Governança · camadas</a><a href="03_playbooks.html#pb-a2">Playbook A2</a></div>
+<h3><span class="m get">GET</span>Requisição</h3>
+<pre>GET https://{org}.crm.dynamics.com/api/data/v9.1/cat_agentdetailses
+Authorization: Bearer {token}
+Accept: application/json
+OData-MaxVersion: 4.0
+OData-Version: 4.0
+Prefer: odata.maxpagesize=5000, odata.include-annotations="OData.Community.Display.V1.FormattedValue"</pre>
+<p class="note">Versão: há referências a <b>v9.1</b> e a <b>v9.2</b>. Ainda não confirmado.</p>
+<h3>Resultado esperado</h3>
+<pre>{
+  "@odata.context": "https://{org}.crm.dynamics.com/api/data/v9.2/$metadata#cat_agentdetailses",
+  "value": [ { "cat_agentdetailsid": "...", "cat_name": "Agente Exemplo" } ],
+  "@odata.nextLink": "https://{org}.crm.dynamics.com/api/data/v9.2/cat_agentdetailses?$skiptoken=..."
+}</pre>
+<p><b>Paginação:</b> seguir <code>@odata.nextLink</code> até não existir. <b>Schema:</b> nomes lógicos das colunas <span class="nd">não documentados</span>.</p>
+</section>
+
+<section id="coe-pvas">
+<h2>3. CoE admin_pvas</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-pvas">Governança · demo</a><a href="03_playbooks.html#pb-g1">Playbook G1</a></div>
+<h3><span class="m get">GET</span>Requisição</h3>
+<pre>GET https://{org}.crm.dynamics.com/api/data/v9.1/admin_pvas
+GET https://{org}.crm.dynamics.com/api/data/v9.1/admin_pvas?fetchXml=&lt;fetch&gt;…&lt;/fetch&gt;   (URL-encoded)</pre>
+<p> filtro <code>$filter=statecode eq 0</code> e entidade <code>admin_pva</code> no FetchXML. Nome do <code>link-entity</code> do responsável: <span class="nd">não documentado</span>.</p>
+<h3>Resultado esperado</h3>
+<p class="nd">Sem resposta documentada.</p>
+</section>
+
+<section id="dv-search">
+<h2>4. Dataverse Search</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-search">Governança · demo</a></div>
+<h3><span class="m get">GET</span>Estatísticas por agente</h3>
+<pre>GET https://{org}.crm.dynamics.com/api/search/v1.0/entitystatisticsreport
+Authorization: Bearer {token}
+Accept: application/json</pre>
+<p>Resultado: lista com uma linha por combinação agente/fonte. Campos da API: <span class="nd">não documentado</span>. Os nomes <code>sizeBytes</code>, <code>sizeMB</code>, <code>sizeGB</code>, <code>percentual</code> são citados, mas a origem (API ou script) não está confirmada.</p>
+<h3><span class="m get">GET</span>Componentes de conhecimento</h3>
+<pre>GET https://{org}.crm.dynamics.com/api/data/v9.2/botcomponents?$select=name,componenttype,_parentbotid_value&amp;$filter=_parentbotid_value eq {botId}</pre>
+<p>Resultado: <span class="nd">sem resposta documentada</span>. Códigos de tipo: <span class="nd">não documentado</span>.</p>
+<h3><span class="m get">GET</span>Tendência de licenciamento</h3>
+<p>Resultado: <b>403</b> (acesso negado). Não usar como fonte automática.</p>
+</section>
+
+<section id="graph-users">
+<h2>5. Graph – usuários M365 Copilot</h2>
+<div class="refs"><b>Usado nos guias</b><a href="01_adocao.html#demo-graph-users">Adoção · demo</a><a href="03_playbooks.html#pb-a1">Playbook A1</a></div>
+<h3><span class="m get">GET</span>Requisição</h3>
+<pre>GET https://graph.microsoft.com/v1.0/users?$filter=assignedLicenses/any(x:x/skuId eq {skuIdCopilot})&amp;$count=true&amp;$select=displayName,userPrincipalName,mail,accountEnabled,jobTitle,department,companyName
+Authorization: Bearer {token}
+ConsistencyLevel: eventual</pre>
+<p>Permissão: <code>User.Read.All</code>. O <code>skuId</code> vem de <code>GET /v1.0/subscribedSkus</code>.</p>
+<h3>skuId do Microsoft 365 Copilot <span class="src okc">doc oficial</span></h3>
+<p>A página oficial de identificadores de licença lista mais de uma entrada para o Microsoft 365 Copilot: <a href="https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference">learn.microsoft.com</a></p>
+<div class="tw"><table>
+<tr><th>Produto</th><th>String ID</th><th>GUID (skuId)</th></tr>
+<tr><td>Copilot for Microsoft 365</td><td><code>Microsoft_365_Copilot</code></td><td><code>639dec6b-bb19-468b-871c-c5c441c4b0cb</code></td></tr>
+<tr><td>Microsoft Copilot for Microsoft 365</td><td><code>M365_Copilot</code></td><td><code>a809996b-059e-42e2-9866-db24b99a9782</code></td></tr>
+<tr><td>Microsoft 365 Copilot (Education Faculty)</td><td><code>Microsoft_365_Copilot_EDU</code></td><td><code>ad9c22b3-52d7-4e7e-973c-88121ea96436</code></td></tr>
+</table></div>
+<p class="note">Qual usar depende do que o seu tenant contratou, e a página não diz isso. Confirme com GET /v1.0/subscribedSkus: a resposta traz skuId e skuPartNumber, e o skuPartNumber corresponde ao String ID da tabela. Se o tenant tiver mais de uma variante, inclua todas no filtro, por exemplo com or.</p>
+<p class="nd">A mesma página também lista Copilot for Sales, Copilot for Finance (preview) e as licenças do Copilot Studio, cada uma com GUID próprio.</p>
+<h3>Resultado real <span class="src okc">validada</span></h3>
+<p>Chamada executada no tenant com o skuId 639dec6b-bb19-468b-871c-c5c441c4b0cb (Microsoft_365_Copilot). Veio value[] com os sete campos do $select e @odata.nextLink para a próxima página. A amostra recebida não traz @odata.count. Dados abaixo anonimizados.</p>
+<pre data-label="Requisição validada">GET https://graph.microsoft.com/v1.0/users?$filter=assignedLicenses/any(x:x/skuId eq 639dec6b-bb19-468b-871c-c5c441c4b0cb)&amp;$count=true&amp;$select=displayName,userPrincipalName,mail,accountEnabled,jobTitle,department,companyName
+Authorization: Bearer {token}
+ConsistencyLevel: eventual</pre>
+<pre data-label="200 OK · resposta real anonimizada">{
+  &quot;@odata.context&quot;: &quot;https://graph.microsoft.com/v1.0/$metadata#users(displayName,userPrincipalName,mail,accountEnabled,jobTitle,department,companyName)&quot;,
+  &quot;@odata.nextLink&quot;: &quot;https://graph.microsoft.com/v1.0/users?$skiptoken={token de paginação}&quot;,
+  &quot;value&quot;: [
+    {
+      &quot;displayName&quot;: &quot;João Exemplo&quot;,
+      &quot;userPrincipalName&quot;: &quot;joao.exemplo@contoso.com&quot;,
+      &quot;mail&quot;: &quot;joao.exemplo@contoso.com&quot;,
+      &quot;accountEnabled&quot;: true,
+      &quot;jobTitle&quot;: &quot;Analista de Tecnologia&quot;,
+      &quot;department&quot;: &quot;Tecnologia da Informação&quot;,
+      &quot;companyName&quot;: &quot;Contoso Ltda.&quot;
+    }
+  ]
+}</pre>
+<h3>Resultado esperado <span class="src okc">doc oficial</span></h3>
+<p>Não há exemplo oficial para esta chamada exata (filtro por licença com $select). A página oficial mostra a listagem de usuários sem $select, com a resposta abaixo, e um exemplo com $filter, $count e ConsistencyLevel que devolve também @odata.count. <a href="https://learn.microsoft.com/en-us/graph/api/user-list?view=graph-rest-1.0">learn.microsoft.com</a></p>
+<pre data-label="200 OK · exemplo oficial, sem $select">{
+  "@odata.context": "https://graph.microsoft.com/v1.0/$metadata#users",
+  "value": [
+    {
+      "businessPhones": [],
+      "displayName": "Conf Room Adams",
+      "givenName": null,
+      "jobTitle": null,
+      "mail": "Adams@contoso.com",
+      "mobilePhone": null,
+      "officeLocation": null,
+      "preferredLanguage": null,
+      "surname": null,
+      "userPrincipalName": "Adams@contoso.com",
+      "id": "6ea91a8d-e32e-41a1-b7bd-d2d185eed0e0"
+    }
+  ]
+}</pre>
+<p class="nd">Resposta com os campos accountEnabled, department e companyName: não há exemplo oficial.</p>
+</section>
+
+<section id="graph-usage">
+<h2>6. Graph – relatório de uso</h2>
+<div class="refs"><b>Usado nos guias</b><a href="01_adocao.html#demo-graph-usage">Adoção · demo</a><a href="03_playbooks.html#pb-a1">Playbook A1</a></div>
+<h3><span class="m get">GET</span>Requisição</h3>
+<pre>GET https://graph.microsoft.com/v1.0/copilot/reports/getMicrosoft365CopilotUsageUserDetail(period='D180')?$format=text/csv
+Authorization: Bearer {token}</pre>
+<p>Permissão: <code>Reports.Read.All</code>. Períodos: D7, D30, D90, D180, ALL. Padrão configurado: 180 dias.</p>
+<h3>Resultado real (JSON, rota /beta/copilot/reports) <span class="src okc">validada</span></h3>
+<p>Chamada executada no tenant sem $format, na rota /beta/copilot/reports. Respondeu em JSON com value[] e @odata.nextLink; o próximo link aponta para a rota /beta/reports. Além das datas de última atividade por produto, cada usuário traz copilotActivityUserDetailsByPeriod com dias ativos (activeUsageDaysAllApps) e prompts enviados (promptsSubmittedAllApps, promptsSubmittedBusinessChatWeb, promptsSubmittedBusinessChatWork). Dados abaixo anonimizados.</p>
+<p>Campos que vieram e não estavam no manual: copilotChatWebLastActivityDate, copilotChatWorkLastActivityDate, edgeLastActivityDate, m365AppLastActivityDate e os quatro contadores por período.</p>
+<pre data-label="Requisição validada">GET https://graph.microsoft.com/beta/copilot/reports/getMicrosoft365CopilotUsageUserDetail(period=&#39;D180&#39;)
+Authorization: Bearer {token}</pre>
+<pre data-label="200 OK · resposta real anonimizada">{
+  &quot;@odata.nextLink&quot;: &quot;https://graph.microsoft.com/beta/reports/getMicrosoft365CopilotUsageUserDetail(period=&#39;D180&#39;)?$skiptoken={token de paginação}&quot;,
+  &quot;value&quot;: [
+    {
+      &quot;copilotActivityUserDetailsByPeriod&quot;: [
+        {
+          &quot;activeUsageDaysAllApps&quot;: 85,
+          &quot;promptsSubmittedAllApps&quot;: 750,
+          &quot;promptsSubmittedBusinessChatWeb&quot;: 220,
+          &quot;promptsSubmittedBusinessChatWork&quot;: 350,
+          &quot;reportPeriod&quot;: 180
+        }
+      ],
+      &quot;copilotChatLastActivityDate&quot;: &quot;2026-11-28&quot;,
+      &quot;copilotChatWebLastActivityDate&quot;: &quot;2026-11-25&quot;,
+      &quot;copilotChatWorkLastActivityDate&quot;: &quot;2026-11-28&quot;,
+      &quot;displayName&quot;: &quot;João Exemplo&quot;,
+      &quot;edgeLastActivityDate&quot;: &quot;2026-11-20&quot;,
+      &quot;excelCopilotLastActivityDate&quot;: &quot;2026-11-15&quot;,
+      &quot;lastActivityDate&quot;: &quot;2026-11-28&quot;,
+      &quot;loopCopilotLastActivityDate&quot;: &quot;2026-10-18&quot;,
+      &quot;m365AppLastActivityDate&quot;: &quot;2026-11-25&quot;,
+      &quot;microsoftTeamsCopilotLastActivityDate&quot;: &quot;2026-11-27&quot;,
+      &quot;oneNoteCopilotLastActivityDate&quot;: &quot;&quot;,
+      &quot;outlookCopilotLastActivityDate&quot;: &quot;2026-11-26&quot;,
+      &quot;powerPointCopilotLastActivityDate&quot;: &quot;2026-11-10&quot;,
+      &quot;reportRefreshDate&quot;: &quot;2026-11-30&quot;,
+      &quot;userPrincipalName&quot;: &quot;joao.exemplo@contoso.com&quot;,
+      &quot;wordCopilotLastActivityDate&quot;: &quot;2026-11-22&quot;
+    }
+  ]
+}</pre>
+<h3>Resultado esperado</h3>
+<pre>HTTP/1.1 302 Found
+Location: https://reports.office.com/data/download/...   ← URL temporária do CSV</pre>
+<p>: a resposta indica um endereço temporário para obter o arquivo.</p>
+<h3>Resposta na documentação oficial <span class="src okc">doc oficial</span></h3>
+<p>A Microsoft publica duas formas desta chamada, com respostas diferentes.</p>
+<p><b>1. Rota /beta/reports</b> <a href="https://learn.microsoft.com/en-us/graph/api/reportroot-getmicrosoft365copilotusageuserdetail?view=graph-rest-beta">learn.microsoft.com</a> Períodos: D7, D30, D90, D180, ALL. Com $format=text/csv responde 302 com a URL no cabeçalho Location.</p>
+<pre data-label="CSV · cabeçalho">Report Refresh Date,Report Period,User Principal Name,Display Name,Last Activity Date,Microsoft Teams Copilot Last Activity Date,Word Copilot Last Activity Date,Excel Copilot Last Activity Date,PowerPoint Copilot Last Activity Date,Outlook Copilot Last Activity Date,OneNote Copilot Last Activity Date,Loop Copilot Last Activity Date,Copilot Chat Last Activity Date</pre>
+<p><b>2. Rota /v1.0/copilot/reports</b> <a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/reports/copilotreportroot-getmicrosoft365copilotusageuserdetail">learn.microsoft.com</a> Períodos: D7, D28, D90, D180, ALL. Parâmetro opcional version (valor suportado: v2, padrão). Responde 200 OK com o CSV direto no corpo (application/octet-stream), sem exemplo de 302.</p>
+<pre data-label="GET · exemplo oficial">GET https://graph.microsoft.com/v1.0/copilot/reports/getMicrosoft365CopilotUsageUserDetail(period='D7')
+
+HTTP/1.1 200 OK
+Content-Type: application/octet-stream
+
+Report Refresh Date,User Principal Name,Display Name,Last Activity Date,Copilot Chat Last Activity Date,Microsoft Teams Copilot Last Activity Date,Word Copilot Last Activity Date,Excel Copilot Last Activity Date,PowerPoint Copilot Last Activity Date,Outlook Copilot Last Activity Date,OneNote Copilot Last Activity Date,Loop Copilot Last Activity Date,Report Period</pre>
+<p>Campos listados na página: Report Refresh Date, User Principal Name, Display Name, Report Period, Prompts submitted for all apps, Prompts submitted for Copilot Chat (work), Prompts submitted for Copilot Chat (web), Active Usage Days for all apps, Last Activity Date, e as datas de última atividade por produto (Copilot Chat, Teams, Word, Excel, PowerPoint, Outlook, OneNote, Loop, Copilot Chat (work), Copilot Chat (web), Microsoft 365 Copilot, Edge).</p>
+<p class="note">A rota beta indica que a API só existe em beta e orienta usar a rota /copilot. A página da rota /copilot informa que o relatório só traz dados de usuários com licença do Microsoft 365 Copilot. Veja as discrepâncias.</p>
+</section>
+
+<section id="purview">
+<h2>7. Purview – interações do Copilot</h2>
+<div class="refs"><b>Usado nos guias</b><a href="01_adocao.html#demo-purview">Adoção · demo</a></div>
+<h3><span class="m post">POST</span>1. Criar consulta</h3>
+<pre>POST https://graph.microsoft.com/beta/security/auditLog/queries
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "displayName": "AIInteractions_2026-11-01",
+  "filterStartDateTime": "2026-11-01T00:00:00Z",
+  "filterEndDateTime": "2026-11-01T23:59:59Z",
+  "serviceFilters": ["Copilot"],
+  "operationFilters": ["CopilotInteraction"]
+}</pre>
+<p><b>Resultado:</b> <code>id</code> e <code>status</code>. <code>HTTP/1.1 201 Created</code> com <code>"status": "notStarted"</code>.</p>
+<h3><span class="m get">GET</span>2. Acompanhar status</h3>
+<pre>GET https://graph.microsoft.com/beta/security/auditLog/queries/{queryId}
+→ { "id": "{queryId}", "status": "running" }   ...   { "status": "succeeded" }</pre>
+<p>Quando <code>succeeded</code>, os registros podem ser lidos.</p>
+<h3><span class="m get">GET</span>3. Registros</h3>
+<pre>GET https://graph.microsoft.com/beta/security/auditLog/queries/{queryId}/records
+→ {
+    "value": [ { "id": "...", "createdDateTime": "...", "auditLogRecordType": "copilotInteraction",
+                 "operation": "CopilotInteraction", "userPrincipalName": "...", "auditData": { ... } } ],
+    "@odata.nextLink": "..."
+  }</pre>
+<p>Paginação: seguir <code>@odata.nextLink</code>. Conteúdo de <code>auditData</code>: <span class="nd">não documentado</span>. Permissão <code>AuditLogsQuery.Read.All</code>.</p>
+<h3>Resposta na documentação oficial <span class="src okc">doc oficial</span></h3>
+<p>A página oficial de listar registros confirma 200 OK com uma coleção de auditLogRecord. O exemplo é um modelo, com valores genéricos. O conteúdo de auditData não é descrito: só aparece o tipo. <a href="https://learn.microsoft.com/en-us/graph/api/security-auditlogquery-list-records?view=graph-rest-beta">learn.microsoft.com</a></p>
+<pre data-label="200 OK · exemplo oficial (beta)">{
+  "value": [
+    {
+      "@odata.type": "#microsoft.graph.security.auditLogRecord",
+      "id": "40706737-7eca-f9a1-97a5-dedd3260e24a",
+      "createdDateTime": "String (timestamp)",
+      "auditLogRecordType": "String",
+      "operation": "String",
+      "organizationId": "String",
+      "userType": "String",
+      "userId": "String",
+      "service": "String",
+      "objectId": "String",
+      "userPrincipalName": "String",
+      "clientIp": "String",
+      "administrativeUnits": [ "String" ],
+      "auditData": { "@odata.type": "microsoft.graph.security.auditData" }
+    }
+  ]
+}</pre>
+</section>
+
+<section id="transcripts">
+<h2>8. Dataverse – conversationtranscripts</h2>
+<div class="refs"><b>Usado nos guias</b><a href="01_adocao.html#demo-transcripts">Adoção · demo</a></div>
+<h3><span class="m get">GET</span>Transcrições desde uma data</h3>
+<pre>GET https://{org}.crm.dynamics.com/api/data/v9.2/conversationtranscripts?$select=conversationtranscriptid,name,conversationstarttime,createdon,content,metadata,schematype,_bot_conversationtranscriptid_value&amp;$filter=createdon gt 2026-11-01T00:00:00Z&amp;$orderby=createdon asc
+Prefer: odata.maxpagesize=500, odata.include-annotations="*"</pre>
+<h3>Resultado esperado</h3>
+<pre>{
+  "value": [ {
+      "conversationtranscriptid": "6a1f...",
+      "name": "8f2c...",
+      "conversationstarttime": "2026-11-01T12:03:44Z",
+      "createdon": "2026-11-01T12:35:10Z",
+      "_bot_conversationtranscriptid_value": "{botId}",
+      "metadata": "{\"BotId\":\"...\",\"AADTenantId\":\"...\",\"BotName\":\"Agente Exemplo\"}",
+      "content": "{\"activities\":[ ... ]}"
+  } ],
+  "@odata.nextLink": "https://{org}.crm.dynamics.com/api/data/v9.2/conversationtranscripts?$skiptoken=..."
+}</pre>
+<p>Contagem: <code>GET …/conversationtranscripts/$count</code>. Agregação: limite de 50.000 registros por consulta.</p>
+<p class="note">Campos dentro de <code>content</code> variam por esquema, canal e versão. Com SharePoint como conhecimento, aparece como <b>REDACTED</b>.</p>
+</section>
+
+<section id="licensing">
+<h2>9. Licensing – créditos e limites</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-alocacao-ambiente">Governança · alocação</a><a href="02_governanca.html#demo-licensing">Governança · demo</a><a href="03_playbooks.html#pb-g3">Playbook G3</a></div>
+<h3 id="alocacao-ambiente"><span class="m get">GET</span>Créditos alocados por ambiente (List Allocations By Environment) <span class="src okc">doc oficial</span></h3>
+<p>Lista, para todos os ambientes, as moedas alocadas e as regras de aplicação. API versão 2024-10-01, escopo https://api.powerplatform.com/.default; respostas 200, 400, 401, 403 e 404. <a href="https://learn.microsoft.com/en-us/rest/api/power-platform/licensing/allocations-by-environment/list-allocations-by-environment">learn.microsoft.com</a></p>
+<pre data-label="HTTP">GET https://api.powerplatform.com/licensing/allocationsByEnvironment?api-version=2024-10-01
+Authorization: Bearer {token}</pre>
+<pre data-label="200 OK · exemplo enviado (IDs fictícios)">[
+  {
+    &quot;environmentId&quot;: &quot;aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa&quot;,
+    &quot;currencyAllocations&quot;: [
+      {
+        &quot;currencyType&quot;: &quot;MCSMessages&quot;,
+        &quot;allocated&quot;: 10000,
+        &quot;autoAllocated&quot;: 0,
+        &quot;enforcementRules&quot;: [
+          { &quot;ruleType&quot;: &quot;TenantPool&quot;, &quot;enabled&quot;: false },
+          { &quot;ruleData&quot;: { &quot;value&quot;: &quot;80&quot; }, &quot;ruleType&quot;: &quot;Alert&quot;, &quot;enabled&quot;: true }
+        ]
+      },
+      { &quot;currencyType&quot;: &quot;MCSSessions&quot;, &quot;allocated&quot;: 0, &quot;autoAllocated&quot;: 0 }
+    ]
+  },
+  {
+    &quot;environmentId&quot;: &quot;bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb&quot;,
+    &quot;currencyAllocations&quot;: [
+      {
+        &quot;currencyType&quot;: &quot;MCSMessages&quot;,
+        &quot;allocated&quot;: 5000,
+        &quot;autoAllocated&quot;: 0,
+        &quot;enforcementRules&quot;: [
+          { &quot;ruleType&quot;: &quot;TenantPool&quot;, &quot;enabled&quot;: false },
+          { &quot;ruleData&quot;: { &quot;value&quot;: &quot;90&quot; }, &quot;ruleType&quot;: &quot;Alert&quot;, &quot;enabled&quot;: true }
+        ]
+      },
+      { &quot;currencyType&quot;: &quot;MCSSessions&quot;, &quot;allocated&quot;: 0, &quot;autoAllocated&quot;: 0 }
+    ]
+  }
+]</pre>
+<div class="tw"><table><tr><th>Campo</th><th>O que significa</th></tr>
+<tr><td><code>environmentId</code></td><td>ID do ambiente.</td></tr>
+<tr><td><code>currencyType</code></td><td>Moeda alocada. MCSMessages é a dos créditos do Copilot Studio; a lista oficial tem outras, como MCSSessions, AI e PerFlowPlan.</td></tr>
+<tr><td><code>allocated</code></td><td>Quantidade alocada ao ambiente.</td></tr>
+<tr><td><code>autoAllocated</code></td><td>Quantidade alocada automaticamente.</td></tr>
+<tr><td><code>enforcementRules</code></td><td>Regras do ambiente. Tipos oficiais: Alert, PayGo, TenantPool e Deny, cada uma ligada ou desligada (enabled).</td></tr>
+<tr><td><code>ruleData.value</code></td><td>Percentual da regra de alerta (por exemplo 80 ou 90). Aparece na resposta, mas não está no schema oficial.</td></tr>
+</table></div>
+<p><b>Para que serve</b></p>
+<ul>
+<li>FinOps: quanto está alocado hoje em cada ambiente, por moeda.</li>
+<li>Governança: se a regra de alerta está ligada e com qual percentual (por exemplo 80% ou 90%).</li>
+<li>Governança e FinOps: se a regra TenantPool está ligada. Ligada, o ambiente continua consumindo a capacidade não alocada do tenant depois de esgotar a própria cota, e o custo pode passar do previsto. Desligada, o ambiente para no limite alocado, e os agentes podem ficar indisponíveis.</li>
+</ul>
+<p class="note">A página da chamada não explica o efeito de cada regra. O comportamento do TenantPool acima vem do material anterior do manual e corresponde à opção &quot;Draw from tenant pool&quot; citada no FAQ de licenciamento do Copilot Studio.</p>
+<h3><span class="m get">GET</span>Disponível para alocar</h3>
+<pre>GET https://api.powerplatform.com/licensing/allocationsV2/availability?$filter=EntitlementId in ('MCSMessages')&amp;api-version=2024-10-01
+Authorization: Bearer {token}</pre>
+<pre>HTTP/1.1 200 OK
+{
+  "scope": { "tenantId": "{tenantId}" },
+  "entitlementAllocationsAvailable": [
+    { "entitlementId": "MCSMessages", "availableQuantity": 250000, "unit": "Count" }
+  ]
+}</pre>
+<h3><span class="m put">PUT</span>Alocar ao ambiente, TenantPool desligado</h3>
+<pre>PUT https://api.powerplatform.com/licensing/allocationsV2?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "scope": { "environmentId": "{environmentId}" },
+  "allocatedEntitlements": [ {
+      "entitlementId": "MCSMessages",
+      "allocation": { "quantity": 25000, "unit": "Count" },
+      "enforcementRules": [ { "ruleType": "TenantPool", "enabled": false } ]
+  } ]
+}</pre>
+<pre>HTTP/1.1 200 OK
+{ "isErrorResult": false, "statusCode": 200 }</pre>
+<p>Tipos de regra citados: <code>Alert</code>, <code>PayGo</code>, <code>TenantPool</code>, <code>Deny</code>, <code>Throttle</code>. O PUT substitui o conjunto de regras: envie o conjunto completo. As leituras não retornam as regras aplicadas.</p>
+<p class="note">Regra de grupo de ambientes ativa: erro <code>TenantPoolLockedByPolicy</code>.</p>
+<h3><span class="m put">PUT</span>Limite mensal por agente</h3>
+<pre>PUT https://api.powerplatform.com/licensing/environments/{environmentId}/entitlements/MCSMessages/resources/{botId}/threshold?api-version=2024-10-01
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{ "limit": 5000 }</pre>
+<p class="nd">Resultado: sem resposta documentada.</p>
+</section>
+
+<section id="quarentena">
+<h2>10. Quarentena do agente</h2>
+<div class="refs"><b>Usado nos guias</b><a href="02_governanca.html#demo-quarentena">Governança · demo</a><a href="03_playbooks.html#pb-g2">Playbook G2</a></div>
+<p>Token de <b>usuário</b> com <code>CopilotStudio.AdminActions.Invoke</code>. Papel: Admin Global, Admin de IA ou Admin do Power Platform. Namespace <code>copilotstudio</code>.</p>
+<h3><span class="m get">GET</span>Status</h3>
+<pre>GET https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine?api-version=1
+Authorization: Bearer {userToken}</pre>
+<pre>HTTP/1.1 200 OK
+{ "isBotQuarantined": false, "lastUpdateTimeUtc": "2026-11-10T13:05:22Z" }</pre>
+<h3><span class="m post">POST</span>Aplicar quarentena</h3>
+<pre>POST https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine/SetAsQuarantined?api-version=1
+Authorization: Bearer {userToken}
+Content-Length: 0</pre>
+<pre>HTTP/1.1 200 OK
+{ "isBotQuarantined": true, "lastUpdateTimeUtc": "2026-11-10T13:06:01Z" }</pre>
+<h3><span class="m post">POST</span>Liberar</h3>
+<pre>POST https://api.powerplatform.com/copilotstudio/environments/{EnvironmentId}/bots/{BotId}/api/botQuarantine/SetAsUnquarantined?api-version=1
+Authorization: Bearer {userToken}
+Content-Length: 0</pre>
+<p class="nd">Resultado: sem resposta documentada.</p>
+<h3>Erros</h3>
+<ul>
+<li><b>405 Method Not Allowed:</b> agente clássico não suportado.</li>
+<li><b>api-version:</b> o artigo usa <code>1</code>; a referência REST usa <code>2024-10-01</code>. Validar no tenant.</li>
+</ul>
+</section>
+
+<section id="auth">
+<h2>Autenticação</h2>
+<div class="tw"><table>
+<tr><th>Fonte</th><th>Fluxo</th><th>Escopo</th></tr>
+<tr><td>Inventário</td><td>Delegado (MSAL), conta administradora de serviço</td><td><code>https://api.powerplatform.com/.default</code></td></tr>
+<tr><td>Graph</td><td>Client credentials</td><td><code>https://graph.microsoft.com/.default</code></td></tr>
+<tr><td>Dataverse</td><td>Usuário ou application user</td><td><code>https://{org}.crm.dynamics.com/.default</code></td></tr>
+<tr><td>Dataverse Search</td><td>Device code, um login por ambiente</td><td>Escopo do ambiente</td></tr>
+</table></div>
+<h3>Resultado esperado do token</h3>
+<p class="nd">Resposta do token não documentada.</p>
+</section>
+
+<section id="discrepancias">
+<h2>Discrepâncias</h2>
+<ul>
+<li>Versão do Dataverse: referências a v9.1 e a v9.2 para as mesmas tabelas.</li>
+<li>Autenticação do inventário: conta de serviço delegada × também service principal.</li>
+<li>api-version da quarentena: 1 (artigo) × 2024-10-01 (referência REST).</li>
+<li>Corpo da exportação do portal do Dataverse Search: ainda não confirmado.</li>
+<li>Relatório de uso do Copilot: uma fonte espera 302 com URL temporária; a página oficial da rota /v1.0/copilot/reports mostra 200 OK com o CSV no corpo, e a da rota /beta/reports mostra 302. Ainda não confirmado: valide a chamada no seu tenant.</li>
+<li>Relatório de uso, validado: a rota /beta/copilot/reports, sem $format, respondeu JSON com value[] e @odata.nextLink (que aponta para /beta/reports). As respostas em CSV (302 ou 200) ainda não foram testadas.</li>
+<li>Períodos do relatório de uso: D7, D30, D90, D180, ALL (rota beta) × D7, D28, D90, D180, ALL (rota /copilot v1.0).</li>
+<li>Colunas do relatório de uso: 13 colunas na rota beta e lista maior na rota /copilot (com Prompts submitted e Active Usage Days). A ordem das colunas no exemplo também difere.</li>
+</ul>
+</section>
+
+<section id="navegacao">
+<h2>Próximo passo e navegação</h2>
+<div class="refs"><b>Documento complementar</b><a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html">Gestão de custos (API): 39 chamadas, parâmetros completos</a></div>
+<p>As chamadas de gestão de custos (Cost Management e Usage Reports, com parâmetros, comandos e links) estão no documento <a href="Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html">Copilot_Cost_Management_API_Catalogo_Parametros_Completos.html</a>, mantido com a estrutura original.</p>
+<div class="refs"><b>Documento complementar</b><a href="">Gestão de custos (API): 39 chamadas, parâmetros completos</a></div>
+<p>As chamadas de gestão de custos (Cost Management e Usage Reports, com parâmetros, comandos e links) estão no documento <a href=""></a>, mantido com a estrutura original.</p>
+<p>Para cada chamada sem resposta documentada ou apenas com exemplo: executar uma vez no seu tenant e gravar a resposta real antes de usar.</p>
+<p>Páginas do manual: <a href="01_adocao.html">Adoção</a> · <a href="02_governanca.html">Governança</a> · <a href="03_playbooks.html">Playbooks</a>.</p>
+</section>
+
+</main>
+<footer>Manual de Governança do Copilot · Chamadas e Schemas</footer>
+<script src="monitor/status.js"></script>
+<script src="manual_en.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>
