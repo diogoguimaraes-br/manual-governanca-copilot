@@ -984,6 +984,7 @@ window.MANUAL_EN = {
 "Alert ligado e ruleData.value: o percentual que dispara o alerta. Ambiente sem alerta merece revisão.":"Alert on and ruleData.value: the percentage that triggers the alert. An environment without an alert deserves review.",
 "TenantPool ligado: o ambiente consome a capacidade do tenant além da própria cota (risco de custo). Desligado: para no limite (risco de indisponibilidade).":"TenantPool on: the environment consumes tenant capacity beyond its own quota (cost risk). Off: it stops at the limit (availability risk).",
 "Governança · alocação":"Governance · allocation",
+
 /* Limites, custos e releases (gerado) */
 "análise gerada":"generated analysis",
 "Limites a acompanhar":"Limits to track",
@@ -1216,7 +1217,7 @@ window.MANUAL_EN = {
 "Microsoft 365 Copilot passou a se chamar Microsoft Copilot (agosto de 2026).":"Microsoft 365 Copilot was renamed Microsoft Copilot (August 2026).",
 "O harness GitHub Copilot passou a se chamar harness Microsoft Copilot (novembro de 2026).":"The GitHub Copilot harness was renamed the Microsoft Copilot harness (November 2026).",
 "Novas releases":"New releases",
-"Itens das duas últimas publicações da Microsoft (01/12/2026 e 17/11/2026) que tocam governança, agentes, conectores ou custo. Itens só de interface ou de outros produtos ficaram de fora.":"Items from the two latest Microsoft publications (01/12/2026 and 17/11/2026) that touch governance, agents, connectors or cost. Interface-only items and other products were left out.",
+"Itens das últimas publicações da Microsoft (01/12/2026 e 17/11/2026) que tocam governança, agentes, conectores ou custo. Itens só de interface ou de outros produtos ficaram de fora.":"Items from the latest Microsoft publications (01/12/2026 and 17/11/2026) that touch governance, agents, connectors or cost. Interface-only items and other products were left out.",
 "O resumo é uma tradução condensada do texto da Microsoft. A coluna de impacto é uma análise gerada para este manual, não um texto da Microsoft: confira antes de agir.":"The summary is a condensed translation of the Microsoft text. The impact column is an analysis generated for this manual, not Microsoft text: check before acting.",
 "Conectores federados passam a criar, alterar e excluir conteúdo em serviços de terceiros pelo Copilot Chat, com a conta do usuário e confirmação a cada ação.":"Federated connectors can now create, update and delete content in third-party services from Copilot Chat, with the user account and confirmation for each action.",
 "Alta: o Copilot deixa de só ler e passa a gravar em sistemas externos. Revisar quais conectores federados estão ligados; o administrador pode desativá-los no Microsoft 365 admin center.":"High: Copilot goes from read-only to writing in external systems. Review which federated connectors are on; the administrator can turn them off in the Microsoft 365 admin center.",
