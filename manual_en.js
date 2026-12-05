@@ -55,7 +55,7 @@ window.MANUAL_EN = {
 "O que mostra":"What it shows",
 "Fonte":"Source",
 "Licenças M365 Copilot":"M365 Copilot licenses",
-"Usuários licenciados, conta habilitada ou desabilitada, cargo, departamento e empresa quando preenchidos":"Licensed users, account enabled or disabled, job title, department and company when filled in",
+"Quem tem a licença atribuída, com cargo, departamento e empresa quando preenchidos. Traz também o campo accountEnabled, que ajuda a achar licença em conta desabilitada":"Who has the license assigned, with job title, department and company when filled in. Also returns the accountEnabled field, which helps find licenses on disabled accounts",
 "Atividade no M365 Copilot":"M365 Copilot activity",
 "Data da última atividade geral e por produto (Copilot Chat, Teams, Word, Excel, PowerPoint, Outlook, OneNote, Loop)":"Date of last activity, overall and by product (Copilot Chat, Teams, Word, Excel, PowerPoint, Outlook, OneNote, Loop)",
 "Graph, relatório de uso":"Graph, usage report",
