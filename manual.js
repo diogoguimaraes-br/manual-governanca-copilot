@@ -1,7 +1,6 @@
 /* Manual de Governança do Copilot — navegação, abas das demos, copiar código */
 (function () {
   var PAGES = [
-    ["00_roteiro.html", "Roteiro"],
     ["01_adocao.html", "Adoção"],
     ["02_governanca.html", "Governança"],
     ["03_playbooks.html", "Playbooks"],
