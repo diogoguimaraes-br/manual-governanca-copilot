@@ -351,7 +351,7 @@ function render(){const q=search.value.trim().toLowerCase();const data=endpoints
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-copy],[data-copy-static],[data-copy-body],[data-copy-filled],[data-copy-variant-body],[data-copy-variant-request]');if(!b)return;let text='';if(b.hasAttribute('data-copy-static')){text=b.closest('.codewrap')?.querySelector('pre')?.innerText||''}else if(b.hasAttribute('data-copy-body')){text=endpoints.find(x=>x.id===Number(b.dataset.copyBody))?.bodyJson||''}else if(b.hasAttribute('data-copy-filled')){text=endpoints.find(x=>x.id===Number(b.dataset.copyFilled))?.filledRequest||''}else if(b.hasAttribute('data-copy-variant-body')||b.hasAttribute('data-copy-variant-request')){const raw=b.dataset.copyVariantBody||b.dataset.copyVariantRequest;const [id,n]=raw.split(':').map(Number);const v=endpoints.find(x=>x.id===id)?.variants?.[n];text=b.hasAttribute('data-copy-variant-body')?v?.body:v?.request}else{const e=endpoints.find(x=>x.id===Number(b.dataset.copy));text=e?.request||''}try{await navigator.clipboard.writeText(text);const old=b.textContent;b.textContent='Copiado';setTimeout(()=>b.textContent=old,1300)}catch{b.textContent='Selecione o código'}});
 render();
 </script>
-<script src="monitor/status.js?v=f37ff7ba08"></script>
+<script src="monitor/status.js?v=b5eb634a8b"></script>
 <script src="manual_en.js"></script>
 <script src="manual.js"></script>
 <script data-goatcounter="https://diogoguimaraes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
