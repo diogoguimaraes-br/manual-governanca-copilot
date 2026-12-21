@@ -36,6 +36,7 @@ window.MANUAL_EN = {
 "PUT · TenantPool desligado":"PUT · TenantPool off",
 "envelope · dados de exemplo":"envelope · example data",
 /* 01 Adoção */
+"Sugestão de frequência para não perder histórico. Não é uma recomendação oficial da Microsoft: ajuste ao volume e à necessidade de cada ambiente.":"Suggested frequency to avoid losing history. It is not an official Microsoft recommendation: adjust it to the volume and needs of each environment.",
 "Q5 · GitHub Copilot":"Q5 · GitHub Copilot",
 "Adoção do Copilot":"Copilot Adoption",
 "Guia 1 de 3":"Guide 1 of 3",
@@ -1026,7 +1027,6 @@ window.MANUAL_EN = {
 "Os limites do Microsoft 365 Copilot e do Copilot Studio que mudam com frequência, os erros mais comuns, as tarifas em Copilot Credits, as dúvidas de licenciamento e as novidades recentes. Tudo vem das páginas oficiais da Microsoft, com link em cada bloco.":"The Microsoft 365 Copilot and Copilot Studio limits that change often, the most common errors, the Copilot Credits rates, licensing questions and recent releases. Everything comes from the official Microsoft pages, with a link in each block.",
 "Conteúdo lido nas páginas oficiais em 04/12/2026.":"Content read from the official pages on 04/12/2026.",
 "Manual de Governança do Copilot · Limites, custos e releases":"Copilot Governance Manual · Limits, costs and releases",
-"Sugestão de frequência para não perder histórico. Não é uma recomendação oficial da Microsoft: ajuste ao volume e à necessidade de cada ambiente.":"Suggested frequency to avoid losing history. It is not an official Microsoft recommendation: adjust it to the volume and needs of each environment.",
 "Quanto cada ambiente consome, e de qual pool?":"How much does each environment consume, and from which pool?",
 "Diagnóstico do momento atual e perguntas-chave para montar a base de dados de adoção e governança do Copilot, do objetivo ao controle de custo.":"Assessment of where you stand today and key questions for building the Copilot adoption and governance data foundation, from objectives to cost control.",
 "Protótipo em validação. A ordem dos níveis, as perguntas e a matriz RACI são uma proposta, não uma recomendação oficial da Microsoft. As respostas ficam salvas só neste navegador.":"Prototype under review. The order of the levels, the questions and the RACI matrix are a proposal, not an official Microsoft recommendation. Answers are saved only in this browser.",
