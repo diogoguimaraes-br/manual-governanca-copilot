@@ -28,13 +28,17 @@
 
 <section id="historico">
 <h2><span class="n">4</span>Histórico</h2>
+<h3>O que mudou</h3>
+<p class="note">Cada mudança revisada, com o que mudou na página oficial e se o manual precisou de ajuste. O texto completo da mudança fica guardado no repositório.</p>
+<ul class="hist" id="mud"></ul>
+<h3>Registro de leituras</h3>
 <ul class="hist" id="hist"></ul>
 </section>
 
 <footer class="aviso" style="margin:48px 0 8px;padding-top:16px;border-top:1px solid rgba(0,0,0,.1);font-size:12px;line-height:1.6;color:#6b7280;max-width:900px">Projeto independente, sem relação comercial com a Microsoft. O objetivo é organizar a documentação pública do Copilot Studio e do Microsoft 365 Copilot de forma mais estruturada. Não substitui a documentação oficial: em caso de divergência, vale a página da Microsoft indicada em cada seção. Microsoft, Copilot e Power Platform são marcas da Microsoft Corporation. Visitas contadas com GoatCounter, sem cookies e sem dados pessoais.</footer>
 </main>
 <footer>Manual de Governança do Copilot · Monitor de documentação</footer>
-<script src="monitor/status.js?v=fbcfdc27b4"></script>
+<script src="monitor/status.js?v=d7e54aed2d"></script>
 <script>
 (function () {
   var L = {"ok":"Verificada","changed":"Mudou: revisar","error":"Falha na leitura","unknown":"Sem leitura","baseline":"Linha de base","reviewed":"Revisada","changed_ev":"Mudou","error_ev":"Erro","all":"Todos os status","none":"Nenhuma leitura ainda.","nohist":"Sem eventos registrados.","nodata":"Os dados do monitor não foram encontrados (monitor/status.js).","lines":"linhas"};
@@ -73,6 +77,19 @@
     if (!shown) { var tr = document.createElement('tr'); var td = el('td', 'nd', L.none); td.colSpan = 6; tr.appendChild(td); rows.appendChild(tr); }
   }
   q.oninput = render; st.onchange = render; render();
+  var mud = document.getElementById('mud');
+  (M.changes || []).forEach(function (c) {
+    var li = el('li'); li.style.display = 'block';
+    var top = el('div'); top.style.cssText = 'display:flex;gap:12px;flex-wrap:wrap;align-items:baseline';
+    top.appendChild(el('time', '', c.data));
+    var s = M.sources[c.id]; var a = el('a', '', s ? (s.title || c.id).replace(/ \| Microsoft Learn$/, '') : c.id); if (s) { a.href = s.url; a.target = '_blank'; a.rel = 'noopener'; } top.appendChild(a);
+    li.appendChild(top);
+    ['pt', 'en'].forEach(function (g) {
+      var d = el('div', g); d.style.marginTop = '4px'; d.appendChild(document.createTextNode(c[g])); var m = el('div', 'mono', c['manual_' + g]); m.style.cssText = 'margin-top:2px;color:var(--mut);font-size:.82rem'; d.appendChild(m); li.appendChild(d);
+    });
+    mud.appendChild(li);
+  });
+  if (!(M.changes || []).length) mud.appendChild(el('li', 'nd', L.nohist));
   var h = (M.history || []).slice().reverse();
   if (!h.length) hist.appendChild(el('li', 'nd', L.nohist));
   h.slice(0, 100).forEach(function (e) {

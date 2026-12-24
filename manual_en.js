@@ -764,6 +764,10 @@ window.MANUAL_EN = {
 "Governança · alocação":"Governance · allocation",
 
 
+/* monitor: o que mudou */
+"O que mudou":"What changed",
+"Cada mudança revisada, com o que mudou na página oficial e se o manual precisou de ajuste. O texto completo da mudança fica guardado no repositório.":"Each reviewed change, with what changed on the official page and whether the manual needed an adjustment. The full text of the change is kept in the repository.",
+"Registro de leituras":"Reading log",
 "Quanto cada ambiente consome, e de qual pool?":"How much does each environment consume, and from which pool?",
 "Diagnóstico do momento atual e perguntas-chave para montar a base de dados de adoção e governança do Copilot, do objetivo ao controle de custo.":"Assessment of where you stand today and key questions for building the Copilot adoption and governance data foundation, from objectives to cost control.",
 "Protótipo em validação. A ordem dos níveis, as perguntas e a matriz RACI são uma proposta, não uma recomendação oficial da Microsoft. As respostas ficam salvas só neste navegador.":"Prototype under review. The order of the levels, the questions and the RACI matrix are a proposal, not an official Microsoft recommendation. Answers are saved only in this browser.",
