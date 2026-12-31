@@ -999,6 +999,7 @@ window.MANUAL_EN = {
 "Quem são os maiores consumidores?":"Who are the top consumers?",
 "Existe teto e alerta antes de estourar?":"Is there a cap and an alert before it runs over?",
 "Perguntas-chave do básico ao avançado, em formato de slides.":"Key questions from basic to advanced, in slide format.",
+
 /* Limites, custos e releases (gerado) */
 "análise gerada":"generated analysis",
 "Limites a acompanhar":"Limits to track",
